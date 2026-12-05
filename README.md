@@ -1,57 +1,83 @@
+<div align="center">
+
+<img src="nxdock/data/icons/io.github.nxdock.NXDock.svg" width="112" alt="NX Dock">
+
 # NX Dock
 
-Менеджер Nintendo Switch для Linux (GTK 4 / libadwaita). Работает с консолью через [DBI](https://github.com/rashevskyv/dbi) по Wi-Fi (FTP) или USB-кабелю (MTP).
+Менеджер Nintendo Switch для Linux. Работает через [DBI](https://github.com/rashevskyv/dbi) по Wi-Fi или USB-кабелю.
+
+![Linux](https://img.shields.io/badge/Linux-GTK_4_·_libadwaita-1f2430?logo=linux&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11+-1f2430?logo=python&logoColor=white)
+![License](https://img.shields.io/github/license/mavlitov98/nx-dock?color=12b6ea)
+
+<img src="docs/screenshots/mods.png" alt="Моды и читы" width="860">
+
+</div>
 
 ## Возможности
 
-- Файловый менеджер SD-карты: две панели, drag & drop.
-- Моды Atmosphère: установка из папки или ZIP, включение и отключение без удаления, проверка конфликтов, бэкапы.
-- Читы: включение по одному (`toggles.txt`), импорт `.txt`.
-- Сохранения DBI, JKSV и Checkpoint: бэкап и восстановление.
-- Homebrew: список с иконками и версиями, обновление с GitHub с откатом.
-- Установка игр NSP, NSZ, XCI, XCZ.
-- Инкрементальные резервные копии SD.
-- Анализ занятого места на SD.
-- Обновление сборки [Ultra NX](https://github.com/Ultra-NX/UltraNX) с проверкой архива, бэкапом и откатом.
-- Поиск консоли в сети, автоподключение, системные уведомления.
+- **Моды Atmosphère.** Установка из папки или ZIP, включение и отключение без удаления, проверка конфликтов, бэкапы.
+- **Читы.** Включение и выключение каждого чита отдельно, импорт `.txt`.
+- **Файлы.** Две панели (ПК и SD-карта), drag & drop.
+- **Сохранения.** DBI, JKSV и Checkpoint: бэкап и восстановление.
+- **Homebrew.** Иконки и версии приложений, обновление с GitHub с откатом.
+- **Установка игр.** NSP, NSZ, XCI и XCZ, перетаскиванием файлов или папок.
+- **Резервные копии SD.** Инкрементальные: повторная копия скачивает только изменённые файлы.
+- **Место на SD.** Диаграмма по категориям и самые большие файлы.
+- **[Ultra NX](https://github.com/Ultra-NX/UltraNX).** Обновление сборки с проверкой архива, бэкапом и откатом.
+
+## Скриншоты
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/connect-wifi.png" alt="Подключение по Wi-Fi"></td>
+    <td><img src="docs/screenshots/connect-usb.png" alt="Подключение по USB"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/homebrew.png" alt="Homebrew"></td>
+    <td><img src="docs/screenshots/ultranx.png" alt="Обновление Ultra NX"></td>
+  </tr>
+</table>
 
 ## Подключение
 
-| Способ | Что выбрать в DBI | Примечание |
+| Способ | Что выбрать в DBI | Особенности |
 |---|---|---|
-| Wi-Fi | «Запустить FTP-сервер» | Адрес можно найти кнопкой поиска |
+| Wi-Fi | «Запустить FTP-сервер» | Консоль находится кнопкой поиска |
 | USB | «Запустить MTP-соединение» | Быстрее; SD-карта и установка игр доступны одновременно |
 
 ## Установка
 
-Ubuntu 25.10+ или другой дистрибутив с Python 3.11+, GTK 4.14+ и libadwaita 1.7+.
+Нужны Ubuntu 25.10+ или другой дистрибутив с Python 3.11+, GTK 4.14+ и libadwaita 1.7+.
 
 ```bash
 sudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 gvfs-backends
 git clone https://github.com/mavlitov98/nx-dock.git
 cd nx-dock
-./install.sh      # ярлык в меню приложений и команда nxdock
+./install.sh
 ```
 
-При первом запуске программа скачивает базу названий игр из [blawar/titledb](https://github.com/blawar/titledb), около 26 МБ.
+После установки NX Dock появится в меню приложений, из терминала его запускает команда `nxdock`. При первом запуске программа скачивает базу названий игр, около 26 МБ.
 
-- `./run.sh` — запуск без установки.
-- `./uninstall.sh` — удаление; настройки и бэкапы остаются.
+Запуск без установки — `./run.sh`. Удаление — `./uninstall.sh`; настройки и резервные копии при этом остаются.
 
-## Где хранятся данные
+## Данные
 
-- Настройки: `~/.config/nxdock/`.
-- Резервные копии: `~/Документы/NX Dock/` (папку можно сменить в настройках).
-- Кэш (обложки, иконки, релизы): `~/.cache/nxdock/`.
+| Что | Где |
+|---|---|
+| Настройки | `~/.config/nxdock/` |
+| Резервные копии | `~/Документы/NX Dock/` (меняется в настройках) |
+| Кэш | `~/.cache/nxdock/` |
 
-## Тесты
+## Разработка
 
-Нужен [pyftpdlib](https://pypi.org/project/pyftpdlib/), он имитирует FTP-сервер DBI. Тесты интерфейса запускаются на невидимом дисплее `gtk4-broadwayd`. Как запускать каждый набор, написано в начале файлов в `tests/`.
+Тесты используют имитацию FTP-сервера DBI на [pyftpdlib](https://pypi.org/project/pyftpdlib/) и невидимый дисплей `gtk4-broadwayd`. Команды запуска написаны в начале каждого файла в `tests/`.
 
 ## Благодарности
 
-- База игр — [blawar/titledb](https://github.com/blawar/titledb).
+- [DBI](https://github.com/rashevskyv/dbi) — FTP- и MTP-сервер на консоли.
+- [blawar/titledb](https://github.com/blawar/titledb) — названия и обложки игр.
 
 ## Лицензия
 
-MIT
+[MIT](LICENSE)
