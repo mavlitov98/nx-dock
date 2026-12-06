@@ -141,7 +141,7 @@ class BackupPage(Gtk.Box):
         plan, finish = sd_backup.make_planner(base, self.ctx.session.sd_root, folders)
         self.job = self.ctx.transfers.custom(Direction.DOWNLOAD, "Резервная копия SD",
                                              str(sd_backup.backups_root(base)), plan, finish,
-                                             self._finished)
+                                             self._finished, skip_unreadable=True)
         self._show_job(self.job)
         self.start_btn.set_sensitive(False)
 
@@ -157,6 +157,12 @@ class BackupPage(Gtk.Box):
             r = job.result
             self.ctx.toast(f"Копия готова: скачано {r['downloaded']} файл(ов), "
                            f"{r['linked']} без изменений", 5)
+            if job.skipped:
+                names = "\n".join(p.rsplit("/", 1)[-1] for p in job.skipped)
+                alert(self, "Некоторые файлы не скопированы",
+                      f"Консоль не отдаёт эти файлы, они пропущены:\n\n{names}\n\n"
+                      "Обычно это ключи и данные калибровки, которые Atmosphère "
+                      "сохраняет в atmosphere/automatic_backups.")
         else:
             sd_backup.discard_incomplete(job)
             if job.status == JobStatus.FAILED:

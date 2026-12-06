@@ -95,6 +95,9 @@ class TransferJob(GObject.Object):
         self.planner = planner
         self.finisher = finisher
         self.result: dict = {}
+        # Скачивание: файлы, которые консоль не отдаёт (550), пропускаются, а не валят задачу.
+        self.skip_unreadable = False
+        self.skipped: list[str] = []
         self._speed_samples: list[tuple[float, int]] = []
 
     # ---- вычисляемые значения
@@ -199,10 +202,13 @@ class TransferManager(GObject.Object):
 
     def custom(self, direction: Direction, title: str, dest_dir: str, planner: Planner,
                finisher: Finisher | None = None,
-               on_finished: Callable[[TransferJob], None] | None = None) -> TransferJob:
+               on_finished: Callable[[TransferJob], None] | None = None,
+               skip_unreadable: bool = False) -> TransferJob:
         """Задача со своим планом: planner(client, job) → (папки, операции) в рабочем потоке."""
-        return self._add(TransferJob(Direction(direction), [], dest_dir, title, on_finished,
-                                     planner=planner, finisher=finisher))
+        job = TransferJob(Direction(direction), [], dest_dir, title, on_finished,
+                          planner=planner, finisher=finisher)
+        job.skip_unreadable = skip_unreadable
+        return self._add(job)
 
     def active_jobs(self) -> list[TransferJob]:
         return [j for j in self.jobs if j.is_active]
@@ -361,6 +367,15 @@ class TransferManager(GObject.Object):
                     job.current_file = f"{os.path.basename(op.src)} — переподключение…"
                     self._emit_changed(job)
                     self._reconnect(job, client)
+                except Exception as exc:  # noqa: BLE001
+                    # Например, ключи в atmosphere/automatic_backups: Atmosphère их не отдаёт.
+                    if not (job.skip_unreadable and job.direction == Direction.DOWNLOAD
+                            and str(exc).startswith("550")):
+                        raise
+                    log.warning("Пропущен недоступный файл %s: %s", op.src, exc)
+                    self._cleanup_partial(job, op, client)
+                    job.skipped.append(op.src)
+                    break
             job.done_files += 1
             job.done_bytes = base_done + op.size
             self._emit_changed(job)

@@ -187,6 +187,30 @@ sd_backup.delete_snapshot(snaps[1])
 check("бэкап SD: удаление старой копии не трогает новую", same.read_bytes()[:12] ==
       b"OLD-PACKAGE3")
 
+# Atmosphère не отдаёт свои ключи (automatic_backups) — копия пропускает их, а не падает.
+locked = SD_DISK / "atmosphere/automatic_backups/XXX_PRODINFO.bin"
+locked.parent.mkdir(parents=True, exist_ok=True)
+locked.write_bytes(b"\0" * 64)
+locked.chmod(0)
+
+
+def backup_skip(done):
+    plan, finish = sd_backup.make_planner(base, SD, folders)
+    tm.custom(Direction.DOWNLOAD, "Бэкап SD", str(base), plan, finish, done,
+              skip_unreadable=True)
+
+
+GLib.usleep(1_100_000)  # имя копии — с точностью до секунды
+job3 = run_job(tm, backup_skip)
+locked.chmod(0o644)
+rel = "atmosphere/automatic_backups/XXX_PRODINFO.bin"
+check("бэкап SD: недоступный файл пропущен, копия создана",
+      job3.status == JobStatus.DONE and [p.endswith("XXX_PRODINFO.bin") for p in job3.skipped] == [True]
+      and rel not in sd_backup.list_snapshots(base)[0].files,
+      f"{job3.status} {job3.error} {job3.skipped}")
+locked.unlink()
+sd_backup.delete_snapshot(sd_backup.list_snapshots(base)[0])
+
 # ------------------------------------------------------------ Ultra NX
 check("Ultra NX: установленная версия", ultranx.installed_version(c, SD) == "3.1|R2")
 check("Ultra NX: версия из имени релиза", ultranx.release_version(

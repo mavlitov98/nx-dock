@@ -171,6 +171,11 @@ def make_planner(base: Path, sd_root: str, folders: list[str]):
 
     def finish(_client: FtpClient, job: TransferJob) -> None:
         r = job.result
+        # Файлы, которые консоль не отдала (ключи Atmosphère), в копию не попали.
+        root = sd_root.rstrip("/")
+        for src in job.skipped:
+            r["manifest"].pop(src[len(root) + 1:] if root else src.lstrip("/"), None)
+        r["skipped"] = list(job.skipped)
         _write_manifest(Path(r["snapshot"]), {
             "version": 1, "created": datetime.now().isoformat(), "folders": folders,
             "files": r["manifest"], "complete": True,
