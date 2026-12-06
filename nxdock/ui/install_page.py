@@ -1,7 +1,8 @@
 """Установка игр: DBI в режиме установки по FTP.
 
 Файлы NSP/NSZ/XCI/XCZ загружаются в корень сервера, DBI устанавливает их
-по мере получения. Каждый файл — отдельная передача в общей очереди.
+по мере получения. Файлы одной игры (сама игра, обновление, DLC) группируются
+в одну передачу: в очереди это одна карточка.
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ import re
 
 from gi.repository import Adw, Gdk, Gtk
 
+from ..core.paths import human_size
 from ..core.transfers import JobStatus, TransferJob
 from .context import AppContext
 from .transfers_page import TransferRow
@@ -30,6 +32,55 @@ def find_games(paths: list[str]) -> list[str]:
         elif p.lower().endswith(GAME_EXTS):
             found.append(p)
     return found
+
+
+def base_title_id(tid: str) -> str:
+    """ID основной игры: у обновления …800, у DLC — следующий блок …X001+."""
+    n = int(tid, 16)
+    if n & 0xFFF == 0:
+        return tid.upper()
+    if n & 0xFFF == 0x800:
+        return f"{n & ~0xFFF:016X}"
+    return f"{(n & ~0xFFF) - 0x1000:016X}"
+
+
+def _kind(tid: str) -> int:
+    """Порядок отправки: игра, обновление, DLC."""
+    low = int(tid, 16) & 0xFFF if tid else 0
+    return 0 if low == 0 else 1 if low == 0x800 else 2
+
+
+def group_games(paths: list[str]) -> list[tuple[str, list[str]]]:
+    """[(ID основной игры или "", файлы)] — файлы одной игры вместе, по порядку."""
+    groups: dict[str, list[str]] = {}
+    single: list[tuple[str, list[str]]] = []
+    for p in paths:
+        m = _TID_RE.search(os.path.basename(p))
+        if not m:
+            single.append(("", [p]))
+            continue
+        groups.setdefault(base_title_id(m.group(1)), []).append(p)
+    out = []
+    for base, files in groups.items():
+        files.sort(key=lambda f: (_kind(_TID_RE.search(os.path.basename(f)).group(1)),
+                                  os.path.basename(f).lower()))
+        out.append((base, files))
+    return out + single
+
+
+def describe_group(files: list[str]) -> str:
+    """«Игра + обновление + 5 DLC · 31,0 ГБ»."""
+    kinds = [_kind(m.group(1)) if (m := _TID_RE.search(os.path.basename(f))) else 0
+             for f in files]
+    parts = []
+    if 0 in kinds:
+        parts.append("Игра")
+    if 1 in kinds:
+        parts.append("обновление" if parts else "Обновление")
+    if (dlc := kinds.count(2)):
+        parts.append(f"{dlc} DLC")
+    size = sum(os.path.getsize(f) for f in files if os.path.exists(f))
+    return " + ".join(parts) + f" · {human_size(size)}"
 
 
 class InstallPage(Gtk.Box):
@@ -110,13 +161,14 @@ class InstallPage(Gtk.Box):
         if not games:
             self.ctx.toast("Не найдено файлов NSP, NSZ, XCI или XCZ")
             return
-        for path in games:
-            title = self._game_title(path)
-            job = self.ctx.transfers.upload([path], self.ctx.session.install_root or "/",
+        for base, files in group_games(games):
+            title = (self.ctx.name_of(base) if base else None) or self._game_title(files[0])
+            job = self.ctx.transfers.upload(files, self.ctx.session.install_root or "/",
                                             title=title, on_finished=self._finished)
             self.job_ids.add(job.id)
-            cover = GameCover(self.ctx, self._title_id(path), title, 40, 40, "sm-cover-round")
-            self.queue.prepend(TransferRow(job, subtitle=os.path.basename(path), prefix=cover))
+            cover = GameCover(self.ctx, base, title, 40, 40, "sm-cover-round")
+            sub = os.path.basename(files[0]) if len(files) == 1 else describe_group(files)
+            self.queue.prepend(TransferRow(job, subtitle=sub, prefix=cover))
         self._sync()
 
     @staticmethod
