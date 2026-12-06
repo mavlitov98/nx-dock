@@ -371,7 +371,7 @@ class ConnectPage(Gtk.Box):
             content = btn.get_child()
             if st == State.WAITING:
                 content.set_label("Не ждать")
-                content.set_icon_name("process-stop-symbolic")
+                content.set_icon_name("media-playback-stop-symbolic")
                 btn.remove_css_class("sm-primary")
                 btn.add_css_class("sm-soft")
             elif connected or st == State.RECONNECTING:

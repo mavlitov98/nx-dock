@@ -85,6 +85,7 @@ class TransferJob(GObject.Object):
         self.total_files = 0
         self.done_files = 0
         self.current_file = ""
+        self.files: list[tuple[str, int]] = []  # (имя, размер) по порядку передачи
         self.speed = 0.0
         self.error = ""
         self.started_at = 0.0
@@ -114,6 +115,16 @@ class TransferJob(GObject.Object):
     @property
     def is_active(self) -> bool:
         return self.status in (JobStatus.QUEUED, JobStatus.PREPARING, JobStatus.RUNNING)
+
+    def file_fraction(self, i: int) -> float:
+        """Доля переданного для i-го файла из self.files."""
+        if self.status == JobStatus.DONE or i < self.done_files:
+            return 1.0
+        if i > self.done_files or self.status != JobStatus.RUNNING:
+            return 0.0
+        size = self.files[i][1]
+        before = sum(sz for _n, sz in self.files[:i])
+        return 1.0 if size <= 0 else max(0.0, min(1.0, (self.done_bytes - before) / size))
 
     def cancel(self) -> None:
         self.cancel_event.set()
@@ -288,6 +299,7 @@ class TransferManager(GObject.Object):
         else:
             dirs, ops = self._plan_download(job, client)
 
+        job.files = [(os.path.basename(op.src), op.size) for op in ops]
         job.total_files = len(ops)
         job.total_bytes = sum(op.size for op in ops)
         job.status = JobStatus.RUNNING

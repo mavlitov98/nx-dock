@@ -10,12 +10,45 @@ from .context import AppContext
 from .widgets import button, clamp, icon_bubble, label
 
 
+MAX_FILE_LIST = 50  # больше файлов (бэкап SD) — без раскрывающегося списка
+
+
+class _FileLine(Gtk.Box):
+    """Строка файла в раскрытой передаче: имя, прогресс, процент."""
+
+    def __init__(self, name: str, size: int):
+        super().__init__(spacing=12)
+        self.add_css_class("sm-transfer-file")
+        self.name = label(name, ("caption",), ellipsize=True)
+        self.name.set_hexpand(True)
+        self.name.set_tooltip_text(name)
+        self.append(self.name)
+        self.bar = Gtk.ProgressBar(valign=Gtk.Align.CENTER)
+        self.bar.set_size_request(140, -1)
+        self.append(self.bar)
+        self.pct = label("", ("sm-dim", "caption", "numeric"), xalign=1)
+        self.pct.set_size_request(96, -1)
+        self.append(self.pct)
+        self.size = size
+
+    def update(self, frac: float, active: bool) -> None:
+        self.bar.set_fraction(frac)
+        if frac >= 1:
+            self.pct.set_text("готово")
+        elif active:
+            self.pct.set_text(f"{int(frac * 100)}%")
+        else:
+            self.pct.set_text(human_size(self.size))
+        self.set_opacity(1.0 if active or frac >= 1 else 0.6)
+
+
 class TransferRow(Gtk.Box):
     def __init__(self, job: TransferJob, subtitle: str | None = None,
                  prefix: Gtk.Widget | None = None):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         self.job = job
         self._subtitle = subtitle
+        self._lines: list[_FileLine] = []
         self.add_css_class("sm-transfer")
         self.add_css_class("upload" if job.direction == Direction.UPLOAD else "download")
 
@@ -32,25 +65,73 @@ class TransferRow(Gtk.Box):
         self.status = label("", ("sm-chip",))
         self.status.set_valign(Gtk.Align.CENTER)
         top.append(self.status)
-        self.cancel_btn = button(icon="process-stop-symbolic", css=("flat", "circular"),
-                                 tooltip="Отменить", on_click=lambda _b: job.cancel())
+        self.expander = Gtk.Image.new_from_icon_name("pan-down-symbolic")
+        self.expander.add_css_class("sm-dim")
+        self.expander.set_visible(False)
+        top.append(self.expander)
+        self.cancel_btn = button(icon="media-playback-stop-symbolic",
+                                 css=("circular", "sm-stop"),
+                                 tooltip="Остановить", on_click=lambda _b: job.cancel())
         self.cancel_btn.set_valign(Gtk.Align.CENTER)
         top.append(self.cancel_btn)
         self.append(top)
+
+        # Клик по шапке раскрывает список файлов (когда их несколько).
+        click = Gtk.GestureClick()
+        click.connect("released", lambda *_a: self._toggle())
+        top.add_controller(click)
+        self._top = top
 
         self.progress = Gtk.ProgressBar()
         self.append(self.progress)
         self.stats = label("", ("sm-dim", "caption"), ellipsize=True)
         self.append(self.stats)
+
+        self.files_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.files_box.set_margin_top(4)
+        self.revealer = Gtk.Revealer(child=self.files_box,
+                                     transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN)
+        self.append(self.revealer)
+
         self._handler = job.connect("changed", lambda *_a: self.update())
         self.connect("destroy", lambda *_a: job.disconnect(self._handler))
         self.update()
+
+    @property
+    def expandable(self) -> bool:
+        return 1 < len(self.job.files) <= MAX_FILE_LIST
+
+    def _toggle(self) -> None:
+        if not self.expandable:
+            return
+        opened = not self.revealer.get_reveal_child()
+        self.revealer.set_reveal_child(opened)
+        self.expander.set_from_icon_name("pan-up-symbolic" if opened else "pan-down-symbolic")
+        self._update_files()
+
+    def _update_files(self) -> None:
+        j = self.job
+        if not self._lines and self.expandable:
+            for name, size in j.files:
+                line = _FileLine(name, size)
+                self._lines.append(line)
+                self.files_box.append(line)
+        for i, line in enumerate(self._lines):
+            active = j.status == JobStatus.RUNNING and i == j.done_files
+            line.update(j.file_fraction(i), active)
 
     def update(self) -> None:
         j = self.job
         dest = "на Switch" if j.direction == Direction.UPLOAD else "на ПК"
         self.sub.set_text(self._subtitle or f"{dest} · {j.dest_dir}")
         self.progress.set_fraction(j.fraction)
+        expandable = self.expandable
+        self.expander.set_visible(expandable)
+        if expandable:
+            self._top.set_cursor_from_name("pointer")
+            self._top.set_tooltip_text("Показать файлы")
+            if self.revealer.get_reveal_child():
+                self._update_files()
         for c in ("success", "warning", "error", "accent"):
             self.status.remove_css_class(c)
         self.remove_css_class("done")
@@ -73,16 +154,15 @@ class TransferRow(Gtk.Box):
             self.stats.set_text(f"Передано {human_size(j.done_bytes)} из {human_size(j.total_bytes)}")
         elif j.status == JobStatus.RUNNING:
             self.status.add_css_class("accent")
-            pct = int(j.fraction * 100)
-            text = (f"{pct}% · {human_size(j.done_bytes)} из {human_size(j.total_bytes)} · "
-                    f"{human_speed(j.speed)} · осталось {human_eta(j.eta)}")
-            # Имя файла показываем, только когда файлов несколько: у одиночного оно уже в
-            # заголовке или подзаголовке.
-            if j.total_files > 1:
-                text += (f" · файл {min(j.done_files + 1, j.total_files)}/{j.total_files}: "
-                         f"{j.current_file}")
-            elif j.current_file.endswith("переподключение…"):
+            text = (f"{int(j.fraction * 100)}% · {human_size(j.done_bytes)} из "
+                    f"{human_size(j.total_bytes)} · {human_speed(j.speed)} · "
+                    f"осталось {human_eta(j.eta)}")
+            if j.current_file.endswith("переподключение…"):
                 text += " · переподключение…"
+            elif j.total_files > 1 and not expandable:
+                # Много файлов (бэкап): списка нет, показываем текущий.
+                text += (f" · {min(j.done_files + 1, j.total_files)}/{j.total_files}: "
+                         f"{j.current_file}")
             self.stats.set_text(text)
         elif j.status == JobStatus.PREPARING:
             self.status.add_css_class("accent")
@@ -106,7 +186,7 @@ class TransfersPage(Gtk.Box):
         self.subtitle = label("", ("sm-page-sub",))
         titles.append(self.subtitle)
         header.append(titles)
-        self.cancel_all = button("Отменить все", "process-stop-symbolic", ("sm-soft",),
+        self.cancel_all = button("Отменить все", "media-playback-stop-symbolic", ("sm-soft",),
                                  on_click=lambda _b: ctx.transfers.cancel_all())
         self.clear_btn = button("Очистить завершённые", "edit-clear-all-symbolic", ("sm-soft",),
                                 on_click=lambda _b: self._clear())

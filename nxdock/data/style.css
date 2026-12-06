@@ -475,6 +475,24 @@ flowbox.sm-games > flowboxchild:focus-visible {
   padding: 14px 16px;
 }
 
+.sm-transfer .sm-transfer-file progressbar trough,
+.sm-transfer .sm-transfer-file progressbar progress {
+  min-height: 4px;
+}
+
+button.sm-stop {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  color: #ff6b5e;
+  background-color: alpha(#ff6b5e, 0.14);
+}
+
+button.sm-stop:hover {
+  color: white;
+  background-color: #ff6b5e;
+}
+
 .sm-transfer progressbar trough {
   min-height: 8px;
   border-radius: 99px;

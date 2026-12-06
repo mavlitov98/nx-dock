@@ -202,7 +202,7 @@ class SpacePage(Gtk.Box):
         content = self.scan_btn.get_child()
         content.set_label("Остановить" if scanning else ("Обновить" if self.tree else
                                                          "Анализировать"))
-        content.set_icon_name("process-stop-symbolic" if scanning else "system-search-symbolic")
+        content.set_icon_name("media-playback-stop-symbolic" if scanning else "system-search-symbolic")
         for c in ("sm-primary", "sm-soft"):
             self.scan_btn.remove_css_class(c)
         self.scan_btn.add_css_class("sm-soft" if scanning else "sm-primary")

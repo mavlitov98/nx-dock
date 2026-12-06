@@ -97,7 +97,7 @@ class InstallPage(Gtk.Box):
         titles.append(label("DBI устанавливает файлы по мере получения — следите за экраном консоли",
                             ("sm-page-sub",), wrap=True))
         header.append(titles)
-        self.cancel_btn = button("Отменить все", "process-stop-symbolic", ("sm-soft",),
+        self.cancel_btn = button("Отменить все", "media-playback-stop-symbolic", ("sm-soft",),
                                  on_click=lambda _b: self._cancel_all())
         self.cancel_btn.set_valign(Gtk.Align.CENTER)
         header.append(self.cancel_btn)

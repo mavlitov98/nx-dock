@@ -119,7 +119,7 @@ class UltraNXPage(Gtk.Box):
         # ---- ход обновления
         self.progress_card, head = card("Ход обновления", "Не выключайте консоль и не закрывайте "
                                         "DBI до конца", "emblem-system-symbolic", "yellow")
-        self.cancel_btn = button("Отменить", "process-stop-symbolic", ("sm-soft",),
+        self.cancel_btn = button("Отменить", "media-playback-stop-symbolic", ("sm-soft",),
                                  on_click=lambda _b: self._cancel_update())
         self.cancel_btn.set_valign(Gtk.Align.CENTER)
         head.append(self.cancel_btn)
