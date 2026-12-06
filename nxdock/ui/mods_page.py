@@ -86,6 +86,7 @@ class ModsPage(Gtk.Box):
 
         ctx.session.connect("state-changed", lambda *_a: self._on_state())
         self._loaded_once = False
+        self._open_after_reload = ""  # открыть игру после перечитывания (читы из базы)
         self._on_state()
         self._install_drop(self.grid_page)
 
@@ -110,6 +111,11 @@ class ModsPage(Gtk.Box):
         install = self.install_button()
         install.set_valign(Gtk.Align.CENTER)
         header.append(install)
+        cheats_btn = button("Читы из базы", "input-gaming-symbolic", ("nx-soft",),
+                            tooltip="Скачать читы для любой игры",
+                            on_click=lambda _b: self._cheats_for_game())
+        cheats_btn.set_valign(Gtk.Align.CENTER)
+        header.append(cheats_btn)
         header.append(button(icon="view-refresh-symbolic", css=("flat", "circular"),
                              tooltip="Обновить", on_click=lambda _b: self.reload()))
         root.append(header)
@@ -242,6 +248,11 @@ class ModsPage(Gtk.Box):
             self.actions.titles = {t.title_id: t for t in titles}
             self._fill()
             self._refresh_detail()
+            tid, self._open_after_reload = self._open_after_reload, ""
+            match = next((t for t in titles if t.title_id == tid), None)
+            if match is not None:
+                self.open_title(match)
+                self._show_cheats_tab()
 
         def fail(exc: BaseException) -> None:
             self._loading = False
@@ -258,7 +269,7 @@ class ModsPage(Gtk.Box):
         games = [t for t in self.titles if not t.is_system]
         unknown = sum(1 for t in games if not t.is_known)
         off = sum(1 for t in games if not t.enabled)
-        self.subtitle.set_text(f"{len(games)} игр с модами"
+        self.subtitle.set_text(f"Игры с модами и читами: {len(games)}"
                                + (f" · не распознано {unknown}" if unknown else "")
                                + (f" · отключено {off}" if off else ""))
         self._sync_system_btn()
@@ -292,10 +303,36 @@ class ModsPage(Gtk.Box):
         drop.connect("drop", on_drop)
         widget.add_controller(drop)
 
+    # ================================================================ читы из базы
+    def _cheats_for_game(self) -> None:
+        if not self.ctx.session.sd_ready:
+            self.ctx.toast("Нет подключения к консоли")
+            return
+        from .cheats_catalog import CheatsCatalog
+        from .game_picker import GamePicker
+
+        def picked(tid: str) -> None:
+            def installed() -> None:
+                self._open_after_reload = tid
+                self.reload()
+
+            CheatsCatalog(self.ctx, tid, rjoin(self.actions.title_path(tid), "cheats"),
+                          installed).present(self)
+
+        known = [t for t in self.titles if t.is_known and not t.is_system]
+        GamePicker(self.ctx, picked, "Читы для игры",
+                   preset=[self.ctx.titledb.get(t.title_id) for t in known
+                           if self.ctx.titledb.get(t.title_id)]).present(self)
+
     # ================================================================ страница игры
     def open_title(self, title: ModTitle) -> None:
         page = GameDetailPage(self.ctx, self, title)
         self.nav.push(page)
+
+    def _show_cheats_tab(self) -> None:
+        page = self.nav.get_visible_page()
+        if isinstance(page, GameDetailPage):
+            page.views.set_visible_child_name("cheats")
 
     def _refresh_detail(self) -> None:
         page = self.nav.get_visible_page()

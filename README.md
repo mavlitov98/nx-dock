@@ -17,7 +17,7 @@
 ## Возможности
 
 - **Моды Atmosphère.** Установка из папки или ZIP, включение и отключение без удаления, проверка конфликтов, бэкапы.
-- **Читы.** Включение и выключение каждого чита отдельно, импорт `.txt`.
+- **Читы.** Каталог из [switch-cheats-db](https://github.com/HamletDuFromage/switch-cheats-db) с выбором версии игры, включение и выключение каждого чита, импорт `.txt`.
 - **Файлы.** Две панели (ПК и SD-карта), drag & drop.
 - **Сохранения.** DBI, JKSV и Checkpoint: бэкап и восстановление.
 - **Homebrew.** Иконки и версии приложений, обновление с GitHub с откатом.
@@ -77,6 +77,7 @@ cd nx-dock
 
 - [DBI](https://github.com/rashevskyv/dbi) — FTP- и MTP-сервер на консоли.
 - [blawar/titledb](https://github.com/blawar/titledb) — названия и обложки игр.
+- [switch-cheats-db](https://github.com/HamletDuFromage/switch-cheats-db) — база читов (зеркало GBAtemp).
 
 ## Лицензия
 

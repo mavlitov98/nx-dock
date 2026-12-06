@@ -31,8 +31,17 @@ class CheatsView(Gtk.Box):
         self._save_id = 0
         self._loading = False
 
+        actions = Gtk.Box(spacing=8)
+        actions.append(button("Из базы…", "folder-download-symbolic", ("suggested-action",),
+                              tooltip="Скачать читы для этой игры из switch-cheats-db",
+                              on_click=lambda _b: self._catalog()))
+        actions.append(button("Свой файл…", "list-add-symbolic", ("nx-soft",),
+                              tooltip="Загрузить файл читов .txt с компьютера",
+                              on_click=lambda _b: self._choose()))
+        self.append(actions)
+
         bar = Gtk.Box(spacing=8)
-        self.summary = label("", ("sm-dim",), wrap=True)
+        self.summary = label("", ("nx-dim",), ellipsize=True)
         self.summary.set_hexpand(True)
         bar.append(self.summary)
         self.all_on = button("Включить все", css=("flat",), on_click=lambda _b: self._set_all(True))
@@ -40,8 +49,6 @@ class CheatsView(Gtk.Box):
                               on_click=lambda _b: self._set_all(False))
         bar.append(self.all_on)
         bar.append(self.all_off)
-        bar.append(button("Добавить читы…", "list-add-symbolic", ("suggested-action",),
-                          on_click=lambda _b: self._choose()))
         self.append(bar)
 
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
@@ -49,8 +56,7 @@ class CheatsView(Gtk.Box):
         self.stack.add_named(self.list_box, "list")
         empty = Adw.StatusPage(
             icon_name="input-gaming-symbolic", title="Читов нет",
-            description="Добавьте файл читов (.txt). Имя файла — Build ID версии игры, "
-                        "например 0123456789ABCDEF.txt; если в имени его нет, NX Dock спросит.")
+            description="Скачайте читы кнопкой «Из базы…» или загрузите свой файл .txt.")
         empty.add_css_class("compact")
         self.stack.add_named(empty, "empty")
         sp = Adw.Spinner()
@@ -176,6 +182,14 @@ class CheatsView(Gtk.Box):
         return False
 
     # ------------------------------------------------------------ импорт / удаление
+    def _catalog(self) -> None:
+        if not self.ctx.session.sd_ready:
+            self.ctx.toast("Нет подключения к консоли")
+            return
+        from .cheats_catalog import CheatsCatalog
+        CheatsCatalog(self.ctx, self.title_id, self.cheats_dir(),
+                      lambda: (self.reload(), self.on_changed())).present(self)
+
     def _choose(self) -> None:
         if not self.ctx.session.sd_ready:
             self.ctx.toast("Нет подключения к консоли")
