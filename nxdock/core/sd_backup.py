@@ -13,6 +13,7 @@ import json
 import os
 import shutil
 from dataclasses import dataclass, field
+from functools import cached_property
 from datetime import datetime
 from pathlib import Path
 
@@ -54,6 +55,16 @@ class Snapshot:
     @property
     def title(self) -> str:
         return self.created.strftime("%d.%m.%Y, %H:%M")
+
+    @cached_property
+    def ultranx_version(self) -> str | None:
+        """Версия Ultra NX на SD в момент копии (из скопированного файла сборки)."""
+        from . import ultranx
+        path = self.files_dir.joinpath(*ultranx.VERSION_FILE.split("/"))
+        try:
+            return ultranx.version_from_packs(path.read_text("utf-8", "replace"))
+        except OSError:
+            return None
 
 
 def backups_root(base: Path) -> Path:

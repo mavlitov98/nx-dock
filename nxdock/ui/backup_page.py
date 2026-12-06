@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from gi.repository import Adw, Gtk
+from gi.repository import Adw, GLib, Gtk
 
 from ..core import sd_backup
 from ..core.ftp_client import friendly_error
@@ -40,9 +40,10 @@ class BackupPage(Gtk.Box):
         content.set_margin_bottom(24)
 
         # ---- что копировать
-        sel, head = card("Что копировать", "Папки и файлы в корне SD-карты", "folder-symbolic")
+        sel, head = card("Что копировать", "Папки и файлы в корне SD-карты", "folder-symbolic",
+                         spacing=0)  # отступ — внутри списка, чтобы свёрнутая карточка была ровной
         self.sel_stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE,
-                                   vhomogeneous=False, interpolate_size=True)
+                                   vhomogeneous=False, interpolate_size=True, margin_top=14)
         self.sel_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         self.sel_list.add_css_class("boxed-list")
         self.sel_stack.add_named(self.sel_list, "list")
@@ -50,7 +51,19 @@ class BackupPage(Gtk.Box):
         sp = Adw.Spinner()
         sp.set_size_request(32, 32)
         self.sel_stack.add_named(sp, "loading")
-        sel.append(self.sel_stack)
+        # Список свёрнут: в подзаголовке — что выбрано, по клику раскрывается.
+        self.sel_sub = head.get_last_child().get_last_child()
+        self.sel_chevron = Gtk.Image.new_from_icon_name("pan-down-symbolic")
+        self.sel_chevron.set_valign(Gtk.Align.CENTER)
+        head.append(self.sel_chevron)
+        head.set_cursor_from_name("pointer")
+        head.set_tooltip_text("Показать список")
+        click = Gtk.GestureClick()
+        click.connect("released", lambda *_a: self._toggle_selection())
+        head.add_controller(click)
+        self.sel_revealer = Gtk.Revealer(child=self.sel_stack, reveal_child=False,
+                                         transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN)
+        sel.append(self.sel_revealer)
         content.append(sel)
 
         # ---- текущая копия
@@ -83,6 +96,7 @@ class BackupPage(Gtk.Box):
         self.start_btn.set_sensitive(ready and not self._running())
         if not ready:
             self.sel_stack.set_visible_child_name("offline")
+            self.sel_sub.set_text("Подключитесь к консоли, чтобы выбрать папки")
             self._loaded_for = None
             return
         key = f"{self.ctx.settings.host}|{self.ctx.session.sd_root}"
@@ -115,6 +129,7 @@ class BackupPage(Gtk.Box):
                 self.checks[e.name] = check
                 self.sel_list.append(row)
             self.sel_stack.set_visible_child_name("list")
+            self._sync_summary()
 
         def fail(exc: BaseException) -> None:
             self._loaded_for = None
@@ -125,6 +140,24 @@ class BackupPage(Gtk.Box):
     def _remember(self) -> None:
         self.ctx.settings.sd_backup_folders = self._selected()
         self.ctx.settings.save()
+        self._sync_summary()
+
+    def _toggle_selection(self) -> None:
+        opened = not self.sel_revealer.get_reveal_child()
+        self.sel_revealer.set_reveal_child(opened)
+        self.sel_chevron.set_from_icon_name("pan-up-symbolic" if opened else "pan-down-symbolic")
+        self.sel_chevron.get_parent().set_tooltip_text("Скрыть список" if opened
+                                                       else "Показать список")
+
+    def _sync_summary(self) -> None:
+        chosen = self._selected()
+        if not self.checks:
+            self.sel_sub.set_text("Папки и файлы в корне SD-карты")
+        elif not chosen:
+            self.sel_sub.set_text("Ничего не выбрано")
+        else:
+            names = ", ".join(chosen[:4]) + (f" и ещё {len(chosen) - 4}" if len(chosen) > 4 else "")
+            self.sel_sub.set_text(f"Выбрано {len(chosen)} из {len(self.checks)}: {names}")
 
     def _selected(self) -> list[str]:
         return [n for n, c in self.checks.items() if c.get_active()]
@@ -185,7 +218,9 @@ class BackupPage(Gtk.Box):
             sub = f"{len(snap.files)} файлов · {human_size(snap.total_size)}"
             if st.get("linked"):
                 sub += f" · новых данных {human_size(st.get('downloaded_bytes', 0))}"
-            row = Adw.ActionRow(title=snap.title, subtitle=sub)
+            ver = snap.ultranx_version
+            title = snap.title + (f" · Ultra NX {ver.replace('|', ' ')}" if ver else "")
+            row = Adw.ActionRow(title=GLib.markup_escape_text(title), subtitle=sub)
             row.set_subtitle_lines(2)
             row.add_prefix(Gtk.Image.new_from_icon_name("drive-harddisk-symbolic"))
             folders = label(", ".join(snap.folders), ("nx-dim", "caption"), ellipsize=True)
