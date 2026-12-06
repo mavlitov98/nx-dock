@@ -57,6 +57,11 @@ class StepRow(Gtk.Box):
             self.sub.set_text(text)
 
 
+def _pretty(version: str | None) -> str:
+    """«3.1|R3» → «3.1 R3»."""
+    return (version or "").replace("|", " ").strip()
+
+
 class UltraNXPage(Gtk.Box):
     def __init__(self, ctx: AppContext):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=16)
@@ -90,13 +95,14 @@ class UltraNXPage(Gtk.Box):
                        valign=Gtk.Align.CENTER)
         self.hero_title = label("Проверяем версии…", ("nx-hero-title",), wrap=True)
         info.append(self.hero_title)
-        chips = Gtk.Box(spacing=8)
-        self.chip_installed = label("", ("sm-chip",))
-        self.chip_latest = label("", ("sm-chip", "accent"))
-        chips.append(self.chip_installed)
-        chips.append(self.chip_latest)
-        info.append(chips)
-        self.hero_sub = label("", ("sm-hero-sub",), wrap=True)
+        # Две версии рядом: подпись мелко, номер крупно.
+        versions = Gtk.Box(spacing=10, halign=Gtk.Align.START, margin_top=6)
+        self.box_installed, self.cap_installed, self.val_installed = self._version_box()
+        self.box_latest, self.cap_latest, self.val_latest = self._version_box()
+        versions.append(self.box_installed)
+        versions.append(self.box_latest)
+        info.append(versions)
+        self.hero_sub = label("", ("nx-hero-sub",), wrap=True)
         info.append(self.hero_sub)
         hero.append(info)
         self.update_btn = button("Обновить", css=("nx-primary", "pill"),
@@ -186,7 +192,7 @@ class UltraNXPage(Gtk.Box):
     def refresh(self, force: bool = False) -> None:
         self.hero_title.set_text("Проверяем версии…")
         run_async(lambda: ultranx.fetch_release(0 if force else 30 * 60), self._on_release,
-                  lambda exc: (self.hero_sub.set_text(friendly_error(exc)),
+                  lambda exc: (self.hero_sub.set_text(friendly_error(exc)), self.hero_sub.set_visible(True),
                                self.hero_title.set_text("Не удалось проверить обновления"),
                                self._sync()))
         self._check_installed()
@@ -214,11 +220,6 @@ class UltraNXPage(Gtk.Box):
         latest = ultranx.release_version(rel) if rel else None
         asset = rel.asset(lambda n: n.lower() == ultranx.ASSET.lower()) if rel else None
         ready = self.ctx.session.sd_ready
-        self.chip_installed.set_visible(self._installed_checked)
-        self.chip_installed.set_text(f"На консоли: {self.installed}" if self.installed
-                                     else "На консоли не найдена")
-        self.chip_latest.set_visible(bool(latest))
-        self.chip_latest.set_text(f"Последняя: {latest}" if latest else "")
         self.page_btn.set_sensitive(bool(rel and rel.html_url))
         content = self.update_btn.get_child()
         if rel is None:
@@ -232,15 +233,27 @@ class UltraNXPage(Gtk.Box):
         except ValueError:
             pass
         if not self._installed_checked:
-            self.hero_title.set_text(f"Ultra NX {latest}")
+            title = f"Ultra NX {_pretty(latest)}"
         elif same:
-            self.hero_title.set_text("Установлена последняя версия")
+            title = "Установлена последняя версия"
         elif self.installed:
-            self.hero_title.set_text(f"Доступно обновление {latest}")
+            title = "Доступно обновление"
         else:
-            self.hero_title.set_text(f"Ultra NX {latest}")
-        self.hero_sub.set_text(f"Релиз от {when}" if when else "")
-        # Версия уже в заголовке и чипе «Последняя» — на кнопке не повторяем.
+            title = "Ultra NX не установлена"
+        self.hero_title.set_text(title)
+        self.box_installed.set_visible(self._installed_checked)
+        self.cap_installed.set_text("НА КОНСОЛИ")
+        self.val_installed.set_text(_pretty(self.installed) or "нет")
+        self.cap_latest.set_text(f"ПОСЛЕДНЯЯ · {when}" if when else "ПОСЛЕДНЯЯ")
+        self.val_latest.set_text(_pretty(latest))
+        update = self._installed_checked and not same
+        if update:
+            self.box_latest.add_css_class("accent")
+        else:
+            self.box_latest.remove_css_class("accent")
+        self.hero_sub.set_text("")
+        self.hero_sub.set_visible(False)
+        # Версия уже в заголовке — на кнопке не повторяем.
         content.set_label("Переустановить" if same else
                           ("Обновить" if self.installed else "Установить"))
         for c in ("nx-primary", "nx-soft"):
@@ -248,6 +261,16 @@ class UltraNXPage(Gtk.Box):
         self.update_btn.add_css_class("nx-soft" if same else "nx-primary")
         self.update_btn.set_visible(asset is not None)
         self.update_btn.set_sensitive(ready and not self._busy and self._installed_checked)
+
+    @staticmethod
+    def _version_box() -> tuple[Gtk.Box, Gtk.Label, Gtk.Label]:
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        box.add_css_class("nx-version-box")
+        cap = label("", ("nx-version-cap",))
+        val = label("", ("nx-version-val",))
+        box.append(cap)
+        box.append(val)
+        return box, cap, val
 
     def _on_keep(self, *_a) -> None:
         self.ctx.settings.ultranx_keep_settings = self.keep_row.get_active()
@@ -259,8 +282,8 @@ class UltraNXPage(Gtk.Box):
         if rel is None or not self.ctx.session.sd_ready or self._busy:
             return
         latest = ultranx.release_version(rel)
-        frm = self.installed or "не найдена"
-        body = (f"Версия на консоли: {frm}. Будет установлена {latest}.\n\n"
+        frm = _pretty(self.installed) or "не найдена"
+        body = (f"Версия на консоли: {frm}. Будет установлена {_pretty(latest)}.\n\n"
                 "Перед заменой файлы SD, которые изменит обновление, будут сохранены на ПК — "
                 "обновление можно будет откатить.\n\n"
                 "Не выключайте консоль и не закрывайте DBI до конца обновления. "
@@ -312,7 +335,7 @@ class UltraNXPage(Gtk.Box):
         plan, finish = ultranx.backup_planner(pkg, self.ctx.session.sd_root,
                                               self.ctx.settings.backup_path, keep, self.installed)
         job = self.ctx.transfers.custom(
-            Direction.DOWNLOAD, f"Ultra NX {pkg.version} · резервная копия",
+            Direction.DOWNLOAD, f"Ultra NX {_pretty(pkg.version)} · резервная копия",
             str(ultranx.backups_root(self.ctx.settings.backup_path)), plan, finish,
             lambda j: self._backup_done(j, pkg))
         self._show_job(job)
@@ -332,7 +355,7 @@ class UltraNXPage(Gtk.Box):
         self.steps["install"].set_state("run")
         plan, finish = ultranx.install_planner(pkg, self.ctx.session.sd_root, job)
         ijob = self.ctx.transfers.custom(
-            Direction.UPLOAD, f"Ultra NX {pkg.version} · установка", self.ctx.session.sd_root,
+            Direction.UPLOAD, f"Ultra NX {_pretty(pkg.version)} · установка", self.ctx.session.sd_root,
             plan, finish, lambda j: self._install_done(j, pkg))
         self._show_job(ijob)
 
@@ -347,7 +370,7 @@ class UltraNXPage(Gtk.Box):
             self._sync()
             ultranx.clean_work_dir(pkg)
             d = Adw.AlertDialog(
-                heading=f"Ultra NX {pkg.version} установлена",
+                heading=f"Ultra NX {_pretty(pkg.version)} установлена",
                 body="Перезагрузите консоль, чтобы загрузилась новая версия Atmosphère: "
                      "удерживайте кнопку питания → «Параметры питания» → «Перезапуск».")
             d.add_response("ok", "Готово")
@@ -410,7 +433,7 @@ class UltraNXPage(Gtk.Box):
             return
         for b in backups:
             d = b.data
-            title = f"{d.get('from_version') or 'другая сборка'} → {d.get('to_version')}"
+            title = f"{_pretty(d.get('from_version')) or 'другая сборка'} → {_pretty(d.get('to_version'))}"
             sub = (f"{format_date(b.created)} · заменено {len(d.get('replaced', []))}, "
                    f"добавлено {len(d.get('added_files', []))}")
             row = Adw.ActionRow(title=GLib.markup_escape_text(title), subtitle=sub)
@@ -442,7 +465,7 @@ class UltraNXPage(Gtk.Box):
             self._sync()
             plan, finish = ultranx.rollback_planner(backup, self.ctx.session.sd_root)
             job = self.ctx.transfers.custom(
-                Direction.UPLOAD, f"Откат Ultra NX к {d.get('from_version') or 'прежней сборке'}",
+                Direction.UPLOAD, f"Откат Ultra NX к {_pretty(d.get('from_version')) or 'прежней сборке'}",
                 self.ctx.session.sd_root, plan, finish, self._rollback_done)
             self.progress_card.set_visible(True)
             for key, _t, sub in STEPS:

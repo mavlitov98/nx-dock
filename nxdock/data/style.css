@@ -684,3 +684,32 @@ searchentry.nx-search {
 .nx-hero.compact {
   padding: 22px 28px;
 }
+
+/* ---------------- Ultra NX: версии в шапке ---------------- */
+
+.nx-version-box {
+  padding: 8px 14px;
+  border-radius: 12px;
+  background-color: alpha(black, 0.28);
+  border: 1px solid alpha(white, 0.08);
+}
+
+.nx-version-box.accent {
+  background-color: alpha(#12b6ea, 0.22);
+  border-color: alpha(#12b6ea, 0.45);
+}
+
+.nx-version-cap {
+  /* как у тегов: 10px жирным в Noto Sans рисуется со срезанным верхом */
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  line-height: 1.4;
+  color: alpha(white, 0.65);
+}
+
+.nx-version-val {
+  font-size: 17px;
+  font-weight: 800;
+  color: white;
+}
