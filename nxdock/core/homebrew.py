@@ -23,7 +23,6 @@ from .paths import CACHE_DIR, rjoin, rname, rparent
 
 META_DIR = CACHE_DIR / "homebrew"
 META_FILE = META_DIR / "meta.json"
-NACP_SIZE = 0x4000
 FIRST_READ = 256 * 1024
 _meta_lock = threading.Lock()
 

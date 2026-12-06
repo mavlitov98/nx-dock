@@ -192,18 +192,3 @@ def delete_snapshot(snap: Snapshot) -> None:
     shutil.rmtree(snap.path, ignore_errors=True)
 
 
-def disk_usage(path: Path) -> int:
-    """Реальное место на диске (жёсткие ссылки считаются один раз)."""
-    seen: set[tuple[int, int]] = set()
-    total = 0
-    for cur, _dirs, files in os.walk(path):
-        for f in files:
-            try:
-                st = os.lstat(os.path.join(cur, f))
-            except OSError:
-                continue
-            key = (st.st_dev, st.st_ino)
-            if key not in seen:
-                seen.add(key)
-                total += st.st_size
-    return total

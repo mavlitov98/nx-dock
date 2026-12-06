@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 
-from gi.repository import Adw, Gtk
+from gi.repository import Gtk
 
 from ..core.paths import rnorm
 from ..core.transfers import Direction, Source, TransferJob, JobStatus
@@ -22,9 +22,9 @@ class FilesPage(Gtk.Box):
 
         header = Gtk.Box(spacing=12)
         titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-        titles.append(label("Файлы", ("sm-page-title",)))
+        titles.append(label("Файлы", ("nx-page-title",)))
         titles.append(label("Перетаскивайте файлы между панелями или из «Файлов» Ubuntu",
-                            ("sm-page-sub",), wrap=True))
+                            ("nx-page-sub",), wrap=True))
         header.append(titles)
         self.append(header)
 
@@ -38,11 +38,11 @@ class FilesPage(Gtk.Box):
 
         self.rail = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10,
                             valign=Gtk.Align.CENTER, halign=Gtk.Align.CENTER)
-        self.rail.add_css_class("sm-transfer-rail")
+        self.rail.add_css_class("nx-transfer-rail")
         self.up_btn = button(icon="go-next-symbolic", css=("suggested-action",),
                              tooltip="Загрузить выбранное на Switch (F5 в левой панели)",
                              on_click=lambda _b: self.local.request_transfer())
-        self.down_btn = button(icon="go-previous-symbolic", css=("sm-soft",),
+        self.down_btn = button(icon="go-previous-symbolic", css=("nx-soft",),
                                tooltip="Скачать выбранное на ПК (F5 в правой панели)",
                                on_click=lambda _b: self.remote.request_transfer())
         self.rail.append(self.up_btn)

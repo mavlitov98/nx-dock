@@ -29,7 +29,7 @@ class BackupPage(Gtk.Box):
             "Резервная копия SD",
             "Повторная копия скачивает только новые и изменённые файлы — остальное берётся "
             "из прошлой копии без лишнего места на диске")
-        self.start_btn = button("Создать копию", "document-save-symbolic", ("sm-primary",),
+        self.start_btn = button("Создать копию", "document-save-symbolic", ("nx-primary",),
                                 on_click=lambda _b: self._start())
         actions.append(button(icon="folder-open-symbolic", css=("flat", "circular"),
                               tooltip="Открыть папку копий", on_click=lambda _b: self._open_dir()))
@@ -182,7 +182,7 @@ class BackupPage(Gtk.Box):
             row = Adw.ActionRow(title=snap.title, subtitle=sub)
             row.set_subtitle_lines(2)
             row.add_prefix(Gtk.Image.new_from_icon_name("drive-harddisk-symbolic"))
-            folders = label(", ".join(snap.folders), ("sm-dim", "caption"), ellipsize=True)
+            folders = label(", ".join(snap.folders), ("nx-dim", "caption"), ellipsize=True)
             folders.set_max_width_chars(28)
             folders.set_valign(Gtk.Align.CENTER)
             row.add_suffix(folders)

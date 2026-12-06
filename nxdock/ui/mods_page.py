@@ -5,18 +5,17 @@ from __future__ import annotations
 from datetime import datetime
 from pathlib import Path
 
-from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
 from ..core.ftp_client import friendly_error
 from ..core.mods import ModTitle, dir_size, list_mod_titles
 from ..core.paths import human_size, rjoin, rnorm
-from ..core.titledb import is_title_id
 from .context import AppContext
 from .file_pane import RemotePane
 from .cheats_view import CheatsView
 from .mod_actions import ModActions
-from .widgets import (TAG_COLORS, GameCover, button, choose_files, choose_folder, clamp,
-                      disconnected_status, label, open_local_folder, section_title, tag)
+from .widgets import (TAG_COLORS, GameCover, button, choose_files, choose_folder,
+                      disconnected_status, label, open_local_folder, tag)
 
 CARD_W = 184
 
@@ -26,7 +25,7 @@ class GameCard(Gtk.FlowBoxChild):
         super().__init__()
         self.title = title
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        card.add_css_class("sm-game-card")
+        card.add_css_class("nx-game-card")
         if not title.enabled:
             card.add_css_class("disabled")
         card.set_size_request(CARD_W, -1)
@@ -36,12 +35,12 @@ class GameCard(Gtk.FlowBoxChild):
         info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         for side in ("top", "bottom", "start", "end"):
             getattr(info, f"set_margin_{side}")(12)
-        name = label(title.name, ("sm-game-name",), wrap=True)
+        name = label(title.name, ("nx-game-name",), wrap=True)
         name.set_lines(2)
         name.set_ellipsize(3)  # END
         name.set_max_width_chars(18)
         info.append(name)
-        info.append(label(title.title_id, ("sm-game-id",)))
+        info.append(label(title.title_id, ("nx-game-id",)))
         bottom = Gtk.Box(spacing=6)
         tags = Gtk.Box(spacing=4, hexpand=True, valign=Gtk.Align.CENTER)
         if title.is_system:
@@ -98,8 +97,8 @@ class ModsPage(Gtk.Box):
 
         header = Gtk.Box(spacing=12)
         titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-        titles.append(label("Моды и читы", ("sm-page-title",)))
-        self.subtitle = label("atmosphere/contents", ("sm-page-sub",), wrap=True)
+        titles.append(label("Моды и читы", ("nx-page-title",)))
+        self.subtitle = label("atmosphere/contents", ("nx-page-sub",), wrap=True)
         titles.append(self.subtitle)
         header.append(titles)
 
@@ -116,7 +115,7 @@ class ModsPage(Gtk.Box):
         root.append(header)
 
         self.search = Gtk.SearchEntry(placeholder_text="Поиск по названию или Title ID")
-        self.search.add_css_class("sm-search")
+        self.search.add_css_class("nx-search")
         self.search.connect("search-changed", lambda *_a: self.flow.invalidate_filter())
         search_row = Gtk.Box(spacing=10)
         self.search.set_hexpand(True)
@@ -126,7 +125,7 @@ class ModsPage(Gtk.Box):
                                            valign=Gtk.Align.CENTER,
                                            tooltip_text="Показывать системные модули "
                                                         "(sys-clk, SaltyNX и т. п.)")
-        self.system_btn.add_css_class("sm-soft")
+        self.system_btn.add_css_class("nx-soft")
         self.system_btn.set_visible(False)
         self.system_btn.connect("toggled", self._on_system_toggled)
         search_row.append(self.system_btn)
@@ -135,7 +134,7 @@ class ModsPage(Gtk.Box):
         self.flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True,
                                 min_children_per_line=1, max_children_per_line=12,
                                 column_spacing=16, row_spacing=18, valign=Gtk.Align.START)
-        self.flow.add_css_class("sm-games")
+        self.flow.add_css_class("nx-games")
         self.flow.set_filter_func(self._filter)
         self.flow.connect("child-activated", lambda _f, child: self.open_title(child.title))
         self.flow.set_margin_bottom(24)
@@ -151,7 +150,7 @@ class ModsPage(Gtk.Box):
         sp = Adw.Spinner()
         sp.set_size_request(48, 48)
         loading.append(sp)
-        loading.append(label("Сканируем atmosphere/contents…", ("sm-dim",), xalign=0.5))
+        loading.append(label("Сканируем atmosphere/contents…", ("nx-dim",), xalign=0.5))
         self.stack.add_named(loading, "loading")
 
         self.empty = Adw.StatusPage(
@@ -161,7 +160,7 @@ class ModsPage(Gtk.Box):
                         "&lt;Title ID&gt;/romfs и просто romfs/exefs.")
         self.stack.add_named(self.empty, "empty")
         self.error = Adw.StatusPage(icon_name="dialog-error-symbolic", title="Ошибка")
-        retry = button("Повторить", "view-refresh-symbolic", ("sm-soft", "pill"),
+        retry = button("Повторить", "view-refresh-symbolic", ("nx-soft", "pill"),
                        on_click=lambda _b: self.reload())
         retry.set_halign(Gtk.Align.CENTER)
         self.error.set_child(retry)
@@ -327,14 +326,14 @@ class GameDetailPage(Adw.NavigationPage):
 
         # ---- шапка
         head = Gtk.Box(spacing=22)
-        head.add_css_class("sm-detail-header")
+        head.add_css_class("nx-detail-header")
         head.append(GameCover(ctx, title.title_id if title.is_known else "", title.name, 132, 132,
-                              "sm-cover-round"))
+                              "nx-cover-round"))
         info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, hexpand=True,
                        valign=Gtk.Align.CENTER)
-        info.append(label(title.name, ("sm-detail-title",), wrap=True))
+        info.append(label(title.name, ("nx-detail-title",), wrap=True))
         meta = Gtk.Box(spacing=8)
-        tid_chip = label(title.title_id, ("sm-chip", "sm-mono"), selectable=True)
+        tid_chip = label(title.title_id, ("nx-chip", "nx-mono"), selectable=True)
         meta.append(tid_chip)
         self.tags_box = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER)
         meta.append(self.tags_box)
@@ -344,7 +343,7 @@ class GameDetailPage(Adw.NavigationPage):
                               column_spacing=8, row_spacing=8, homogeneous=False)
         actions.set_margin_top(8)
         actions.append(mods.install_button(title.title_id))
-        actions.append(button("Резервная копия", "document-save-symbolic", ("sm-soft",),
+        actions.append(button("Резервная копия", "document-save-symbolic", ("nx-soft",),
                               on_click=lambda _b: self.actions.backup(self.title.title_id)))
         actions.append(button("Удалить моды", "user-trash-symbolic", ("destructive-action",),
                               on_click=lambda _b: self.actions.delete(
@@ -355,7 +354,7 @@ class GameDetailPage(Adw.NavigationPage):
         # Включение мода без удаления файлов (читы при этом остаются).
         self.toggle_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6,
                                   valign=Gtk.Align.CENTER)
-        self.toggle_box.add_css_class("sm-toggle-card")
+        self.toggle_box.add_css_class("nx-toggle-card")
         self.toggle_label = label("", ("heading",), xalign=0.5)
         self.toggle = Gtk.Switch(halign=Gtk.Align.CENTER)
         self._toggle_handler = self.toggle.connect("state-set", self._on_toggle)
@@ -386,7 +385,7 @@ class GameDetailPage(Adw.NavigationPage):
         backups_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         bh = Gtk.Box()
         bh.append(label("Резервные копии мода на ПК — восстанавливаются на консоль одной кнопкой",
-                        ("sm-dim",), wrap=True))
+                        ("nx-dim",), wrap=True))
         bh.get_first_child().set_hexpand(True)
         bh.append(button(icon="folder-open-symbolic", css=("flat", "circular"),
                          tooltip="Открыть папку копий",
@@ -401,7 +400,7 @@ class GameDetailPage(Adw.NavigationPage):
         self.views.connect("notify::visible-child-name", lambda *_a: self._on_tab())
 
         switcher = Adw.InlineViewSwitcher(stack=self.views, halign=Gtk.Align.START)
-        switcher.add_css_class("sm-tabs")
+        switcher.add_css_class("nx-tabs")
         root.append(switcher)
         root.append(self.views)
 

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from gi.repository import Adw, GLib, Gtk
+from gi.repository import Adw, Gtk
 
 from ..core.paths import human_eta, human_size, human_speed
 from ..core.transfers import Direction, JobStatus, STATUS_LABELS, TransferJob
@@ -18,7 +18,7 @@ class _FileLine(Gtk.Box):
 
     def __init__(self, name: str, size: int):
         super().__init__(spacing=12)
-        self.add_css_class("sm-transfer-file")
+        self.add_css_class("nx-transfer-file")
         self.name = label(name, ("caption",), ellipsize=True)
         self.name.set_hexpand(True)
         self.name.set_tooltip_text(name)
@@ -26,7 +26,7 @@ class _FileLine(Gtk.Box):
         self.bar = Gtk.ProgressBar(valign=Gtk.Align.CENTER)
         self.bar.set_size_request(140, -1)
         self.append(self.bar)
-        self.pct = label("", ("sm-dim", "caption", "numeric"), xalign=1)
+        self.pct = label("", ("nx-dim", "caption", "numeric"), xalign=1)
         self.pct.set_size_request(96, -1)
         self.append(self.pct)
         self.size = size
@@ -49,7 +49,7 @@ class TransferRow(Gtk.Box):
         self.job = job
         self._subtitle = subtitle
         self._lines: list[_FileLine] = []
-        self.add_css_class("sm-transfer")
+        self.add_css_class("nx-transfer")
         self.add_css_class("upload" if job.direction == Direction.UPLOAD else "download")
 
         top = Gtk.Box(spacing=14, vexpand=False)
@@ -59,18 +59,18 @@ class TransferRow(Gtk.Box):
         titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
         self.title = label(job.title, ("heading",), ellipsize=True)
         titles.append(self.title)
-        self.sub = label("", ("sm-dim", "caption"), ellipsize=True)
+        self.sub = label("", ("nx-dim", "caption"), ellipsize=True)
         titles.append(self.sub)
         top.append(titles)
-        self.status = label("", ("sm-chip",))
+        self.status = label("", ("nx-chip",))
         self.status.set_valign(Gtk.Align.CENTER)
         top.append(self.status)
         self.expander = Gtk.Image.new_from_icon_name("pan-down-symbolic")
-        self.expander.add_css_class("sm-dim")
+        self.expander.add_css_class("nx-dim")
         self.expander.set_visible(False)
         top.append(self.expander)
         self.cancel_btn = button(icon="media-playback-stop-symbolic",
-                                 css=("circular", "sm-stop"),
+                                 css=("circular", "nx-stop"),
                                  tooltip="Остановить", on_click=lambda _b: job.cancel())
         self.cancel_btn.set_valign(Gtk.Align.CENTER)
         top.append(self.cancel_btn)
@@ -84,7 +84,7 @@ class TransferRow(Gtk.Box):
 
         self.progress = Gtk.ProgressBar()
         self.append(self.progress)
-        self.stats = label("", ("sm-dim", "caption"), ellipsize=True)
+        self.stats = label("", ("nx-dim", "caption"), ellipsize=True)
         self.append(self.stats)
 
         self.files_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -182,13 +182,13 @@ class TransfersPage(Gtk.Box):
 
         header = Gtk.Box(spacing=10)
         titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-        titles.append(label("Передачи", ("sm-page-title",)))
-        self.subtitle = label("", ("sm-page-sub",))
+        titles.append(label("Передачи", ("nx-page-title",)))
+        self.subtitle = label("", ("nx-page-sub",))
         titles.append(self.subtitle)
         header.append(titles)
-        self.cancel_all = button("Отменить все", "media-playback-stop-symbolic", ("sm-soft",),
+        self.cancel_all = button("Отменить все", "media-playback-stop-symbolic", ("nx-soft",),
                                  on_click=lambda _b: ctx.transfers.cancel_all())
-        self.clear_btn = button("Очистить завершённые", "edit-clear-all-symbolic", ("sm-soft",),
+        self.clear_btn = button("Очистить завершённые", "edit-clear-all-symbolic", ("nx-soft",),
                                 on_click=lambda _b: self._clear())
         for b in (self.cancel_all, self.clear_btn):
             b.set_valign(Gtk.Align.CENTER)

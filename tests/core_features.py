@@ -1,7 +1,7 @@
 """Проверка новых функций ядра на тестовом FTP-сервере (без интерфейса).
 
     PYTHONPATH=<pyftpdlib> python3 tests/fake_switch_server.py /tmp/fake 2131 &
-    SM_PORT=2131 SM_FTP_ROOT=/tmp/fake python3 tests/core_features.py
+    NX_PORT=2131 NX_FTP_ROOT=/tmp/fake python3 tests/core_features.py
 
 Ultra NX проверяется на локальном «релизе» (file://), без обращения к GitHub.
 """
@@ -25,13 +25,13 @@ from gi.repository import GLib  # noqa: E402
 from nxdock.core import cheats, discovery, homebrew, sd_backup, space, ultranx  # noqa: E402
 from nxdock.core.ftp_client import ConnectionConfig, FtpClient  # noqa: E402
 from nxdock.core.github import Asset, Release  # noqa: E402
-from nxdock.core.mods import (CONTENTS_REL, DISABLED_REL, PackageKind, analyze_package,  # noqa
+from nxdock.core.mods import (CONTENTS_REL, DISABLED_REL, analyze_package,  # noqa
                               find_conflicts, list_mod_titles, package_files, set_mod_enabled)
 from nxdock.core.paths import rjoin  # noqa: E402
 from nxdock.core.transfers import Direction, JobStatus, TransferManager  # noqa: E402
 
-PORT = int(os.environ.get("SM_PORT", "2131"))
-FTP_ROOT = Path(os.environ["SM_FTP_ROOT"])
+PORT = int(os.environ.get("NX_PORT", "2131"))
+FTP_ROOT = Path(os.environ["NX_FTP_ROOT"])
 SD_DISK = FTP_ROOT / "1: SD Card"
 SD = "/1: SD Card"
 results: list[tuple[str, bool]] = []

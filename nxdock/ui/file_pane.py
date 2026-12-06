@@ -81,7 +81,7 @@ class FilePane(Gtk.Box):
     def __init__(self, ctx: AppContext, title: str, subtitle: str, icon: str, icon_color: str = ""):
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         self.ctx = ctx
-        self.add_css_class("sm-pane")
+        self.add_css_class("nx-pane")
         self.set_hexpand(True)
         self.set_vexpand(True)
         self.path = ""
@@ -104,11 +104,11 @@ class FilePane(Gtk.Box):
     # ================================================================ построение UI
     def _build_header(self, title: str, subtitle: str, icon: str, color: str) -> None:
         header = Gtk.Box(spacing=12)
-        header.add_css_class("sm-pane-header")
+        header.add_css_class("nx-pane-header")
         header.append(icon_bubble(icon, color))
         titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, hexpand=True)
-        titles.append(label(title, ("sm-pane-title",), ellipsize=True))
-        self.subtitle_label = label(subtitle, ("sm-dim", "caption"), ellipsize=True)
+        titles.append(label(title, ("nx-pane-title",), ellipsize=True))
+        self.subtitle_label = label(subtitle, ("nx-dim", "caption"), ellipsize=True)
         self.subtitle_label.set_max_width_chars(28)
         titles.append(self.subtitle_label)
         header.append(titles)
@@ -134,7 +134,7 @@ class FilePane(Gtk.Box):
         self.home_btn = button(icon="go-home-symbolic", css=("flat", "circular"),
                                tooltip="Домой", on_click=lambda _b: self.navigate(self.home))
         self.path_entry = Gtk.Entry(hexpand=True, width_chars=8)
-        self.path_entry.add_css_class("sm-path-entry")
+        self.path_entry.add_css_class("nx-path-entry")
         self.path_entry.connect("activate", lambda e: self.navigate(e.get_text()))
         for w in (self.back_btn, self.up_btn, self.home_btn, self.path_entry):
             nav.append(w)
@@ -186,7 +186,7 @@ class FilePane(Gtk.Box):
         spinner = Adw.Spinner()
         spinner.set_size_request(40, 40)
         loading.append(spinner)
-        loading.append(label("Загрузка…", ("sm-dim",), xalign=0.5))
+        loading.append(label("Загрузка…", ("nx-dim",), xalign=0.5))
         self.stack.add_named(loading, "loading")
 
         self.empty_page = Adw.StatusPage(icon_name="folder-open-symbolic", title="Папка пуста",
@@ -196,7 +196,7 @@ class FilePane(Gtk.Box):
 
         self.error_page = Adw.StatusPage(icon_name="dialog-error-symbolic", title="Не удалось открыть")
         self.error_page.add_css_class("compact")
-        retry = button("Повторить", "view-refresh-symbolic", ("sm-soft", "pill"),
+        retry = button("Повторить", "view-refresh-symbolic", ("nx-soft", "pill"),
                        on_click=lambda _b: self.refresh())
         retry.set_halign(Gtk.Align.CENTER)
         self.error_page.set_child(retry)
@@ -210,7 +210,7 @@ class FilePane(Gtk.Box):
         self.view.add_controller(click)
 
     def _build_footer(self) -> None:
-        self.footer = label("", ("sm-pane-footer",), ellipsize=True)
+        self.footer = label("", ("nx-pane-footer",), ellipsize=True)
         self.append(self.footer)
 
     def _factory(self, setup, bind) -> Gtk.SignalListItemFactory:
@@ -222,7 +222,7 @@ class FilePane(Gtk.Box):
     def _setup_name(self, li: Gtk.ListItem) -> None:
         cell = _Cell()
         img = Gtk.Image()
-        img.add_css_class("sm-file-icon")
+        img.add_css_class("nx-file-icon")
         lbl = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.MIDDLE, hexpand=True)
         cell.append(img)
         cell.append(lbl)
@@ -247,7 +247,7 @@ class FilePane(Gtk.Box):
     def _setup_text(self, li: Gtk.ListItem) -> None:
         cell = _Cell()
         lbl = Gtk.Label(xalign=0)
-        lbl.add_css_class("sm-dim")
+        lbl.add_css_class("nx-dim")
         lbl.add_css_class("caption")
         cell.append(lbl)
         li.set_child(cell)
@@ -451,9 +451,6 @@ class FilePane(Gtk.Box):
                 self.fs_delete(it)
 
         self.run_fs(work, lambda _r: (self.ctx.toast(f"Удалено: {len(items)}"), self.refresh()))
-
-    def action_copy_path_text(self) -> str:
-        return self.path
 
     # ================================================================ навигация
     def navigate(self, path: str, push_history: bool = True) -> None:

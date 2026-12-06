@@ -32,38 +32,7 @@ def default_backup_dir() -> Path:
     return base / "NX Dock"
 
 
-LEGACY_NAME = "switchmanager"  # прежнее имя приложения (до 1.1)
-
-
-def legacy_backup_dir() -> Path:
-    return default_backup_dir().with_name("SwitchManager")
-
-
-def migrate_legacy() -> None:
-    """Перенести настройки, базу игр и кэш со старого имени приложения (SwitchManager).
-
-    Переносится по одному элементу: папка нового имени уже может существовать
-    (её создаёт install.sh). Код старой версии (app) не переносится.
-    """
-    import shutil
-
-    for new in (CONFIG_DIR, USER_DATA_DIR, CACHE_DIR):
-        old = new.with_name(LEGACY_NAME)
-        if not old.is_dir():
-            continue
-        try:
-            new.mkdir(parents=True, exist_ok=True)
-            for item in old.iterdir():
-                if item.name != "app" and not (new / item.name).exists():
-                    shutil.move(str(item), str(new / item.name))
-            shutil.rmtree(old / "app", ignore_errors=True)
-            old.rmdir()  # только если опустела
-        except OSError:
-            pass
-
-
 def ensure_dirs() -> None:
-    migrate_legacy()
     for d in (CONFIG_DIR, CACHE_DIR, USER_DATA_DIR, CACHE_DIR / "icons"):
         d.mkdir(parents=True, exist_ok=True)
 

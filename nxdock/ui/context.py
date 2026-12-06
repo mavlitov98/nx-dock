@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Callable
+from typing import TYPE_CHECKING
 
 from ..core.paths import CACHE_DIR
 from ..core.session import Session
@@ -51,9 +51,3 @@ class AppContext:
             self.window.show_page("files")
             self.window.files_page.remote.navigate(remote_dir)
 
-    def require_connection(self, action: Callable[[], None]) -> None:
-        if self.session.is_connected:
-            action()
-        else:
-            self.toast("Сначала подключитесь к консоли")
-            self.navigate("connect")

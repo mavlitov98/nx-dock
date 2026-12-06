@@ -58,7 +58,7 @@ class CheatsView(Gtk.Box):
         self.stack.add_named(sp, "loading")
         self.append(self.stack)
         self.append(label("Atmosphère применяет выбор при следующем запуске игры. Мастер-коды "
-                          "{в фигурных скобках} включены всегда.", ("sm-dim", "caption"),
+                          "{в фигурных скобках} включены всегда.", ("nx-dim", "caption"),
                           wrap=True))
 
     # ------------------------------------------------------------ загрузка

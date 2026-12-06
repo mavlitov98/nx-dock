@@ -3,7 +3,7 @@ homebrew и обновление Ultra NX с откатом. Диалоги по
 
     PYTHONPATH=<pyftpdlib> python3 tests/fake_switch_server.py /tmp/fake 2131 &
     GDK_BACKEND=broadway BROADWAY_DISPLAY=:7 XDG_CONFIG_HOME=/tmp/c XDG_CACHE_HOME=/tmp/k \\
-      SM_PORT=2131 SM_FTP_ROOT=/tmp/fake python3 tests/ui_features.py
+      NX_PORT=2131 NX_FTP_ROOT=/tmp/fake python3 tests/ui_features.py
 """
 
 from __future__ import annotations
@@ -20,8 +20,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-PORT = int(os.environ.get("SM_PORT", "2131"))
-FTP_ROOT = Path(os.environ["SM_FTP_ROOT"])
+PORT = int(os.environ.get("NX_PORT", "2131"))
+FTP_ROOT = Path(os.environ["NX_FTP_ROOT"])
 SD = FTP_ROOT / "1: SD Card"
 BACKUP = Path(tempfile.mkdtemp(prefix="nxd-ui-bk-"))
 
@@ -279,7 +279,7 @@ def t_unx_done():
           == b"NEW-PACKAGE3" and page.installed == "3.1|R3")
     check("Ultra NX: настройки hekate не тронуты",
           "мои настройки" in (SD / "bootloader/hekate_ipl.ini").read_text())
-    check("Ultra NX: все шаги отмечены", all("sm-step-done" in r.icon.get_css_classes()
+    check("Ultra NX: все шаги отмечены", all("nx-step-done" in r.icon.get_css_classes()
                                              for r in page.steps.values()))
     backups = ultranx.list_backups(BACKUP)
     check("Ultra NX: копия в истории", len(backups) == 1 and backups[0].status == "installed")

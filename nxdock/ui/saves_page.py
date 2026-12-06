@@ -13,10 +13,9 @@ from ..core.ftp_client import friendly_error
 from ..core.mods import backup_stamp, dir_size, safe_name
 from ..core.paths import human_size
 from ..core.saves import SaveGame, SaveSource, detect_sources, list_games
-from ..core.tasks import run_async
 from ..core.transfers import JobStatus, Source, TransferJob
 from .context import AppContext
-from .widgets import (GameCover, button, choose_folder, clamp, confirm, disconnected_status, label,
+from .widgets import (GameCover, button, clamp, confirm, disconnected_status, label,
                       open_local_folder, section_title)
 
 META_SUFFIX = ".backup.json"
@@ -33,12 +32,12 @@ class SavesPage(Gtk.Box):
 
         header = Gtk.Box(spacing=12)
         titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-        titles.append(label("Сохранения", ("sm-page-title",)))
+        titles.append(label("Сохранения", ("nx-page-title",)))
         titles.append(label("Резервные копии сохранений DBI, JKSV и Checkpoint. "
                             "Копии хранятся на ПК и восстанавливаются в исходную папку.",
-                            ("sm-page-sub",), wrap=True))
+                            ("nx-page-sub",), wrap=True))
         header.append(titles)
-        header.append(button("Открыть папку копий", "folder-open-symbolic", ("sm-soft",),
+        header.append(button("Открыть папку копий", "folder-open-symbolic", ("nx-soft",),
                              on_click=lambda _b: self._open_root()))
         header.append(button(icon="view-refresh-symbolic", css=("flat", "circular"),
                              tooltip="Обновить", on_click=lambda _b: self.reload()))
@@ -63,7 +62,7 @@ class SavesPage(Gtk.Box):
         sp = Adw.Spinner()
         sp.set_size_request(48, 48)
         loading.append(sp)
-        loading.append(label("Ищем сохранения…", ("sm-dim",), xalign=0.5))
+        loading.append(label("Ищем сохранения…", ("nx-dim",), xalign=0.5))
         self.console_stack.add_named(loading, "loading")
         self.console_stack.add_named(disconnected_status(ctx), "offline")
         self.no_sources = Adw.StatusPage(
@@ -154,7 +153,7 @@ class SavesPage(Gtk.Box):
         for src, games in result:
             head = Gtk.Box(spacing=8)
             head.append(section_title(src.title))
-            head.append(label(f"· {len(games)}", ("sm-dim", "caption")))
+            head.append(label(f"· {len(games)}", ("nx-dim", "caption")))
             self.console_box.append(head)
             lst = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
             lst.add_css_class("boxed-list")
@@ -170,7 +169,7 @@ class SavesPage(Gtk.Box):
                             subtitle=GLib.markup_escape_text(
                                 (game.title_id + " · " if game.title_id else "") + game.path))
         row.set_subtitle_lines(1)
-        row.add_prefix(GameCover(self.ctx, game.title_id, game.name, 44, 44, "sm-cover-round"))
+        row.add_prefix(GameCover(self.ctx, game.title_id, game.name, 44, 44, "nx-cover-round"))
         b1 = button("Бэкап на ПК", "document-save-symbolic", ("suggested-action",),
                     on_click=lambda _b: self.backup(game))
         b3 = button(icon="folder-symbolic", css=("flat",), tooltip="Открыть в Файлах",
@@ -243,7 +242,7 @@ class SavesPage(Gtk.Box):
             exp = Adw.ExpanderRow(title=GLib.markup_escape_text(gdir.name),
                                   subtitle=f"Копий: {len(backups)}")
             exp.add_prefix(GameCover(self.ctx, meta0.get("title_id", ""), gdir.name, 44, 44,
-                                     "sm-cover-round"))
+                                     "nx-cover-round"))
             for b in backups:
                 exp.add_row(self._backup_row(gdir, b))
             lst.append(exp)

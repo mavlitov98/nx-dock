@@ -31,24 +31,24 @@ class StepRow(Gtk.Box):
     def __init__(self, title: str, subtitle: str):
         super().__init__(spacing=12)
         self.icon = Gtk.Image.new_from_icon_name("media-record-symbolic")
-        self.icon.add_css_class("sm-step-idle")
+        self.icon.add_css_class("nx-step-idle")
         self.spinner = Adw.Spinner(visible=False)
         self.append(self.icon)
         self.append(self.spinner)
         t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
         t.append(label(title, ("heading",)))
-        self.sub = label(subtitle, ("sm-dim", "caption"), wrap=True)
+        self.sub = label(subtitle, ("nx-dim", "caption"), wrap=True)
         t.append(self.sub)
         self.append(t)
 
     def set_state(self, state: str, text: str | None = None) -> None:
         self.spinner.set_visible(state == "run")
         self.icon.set_visible(state != "run")
-        for c in ("sm-step-idle", "sm-step-done", "sm-step-fail"):
+        for c in ("nx-step-idle", "nx-step-done", "nx-step-fail"):
             self.icon.remove_css_class(c)
-        icon, css = {"idle": ("media-record-symbolic", "sm-step-idle"),
-                     "done": ("object-select-symbolic", "sm-step-done"),
-                     "fail": ("dialog-error-symbolic", "sm-step-fail"),
+        icon, css = {"idle": ("media-record-symbolic", "nx-step-idle"),
+                     "done": ("object-select-symbolic", "nx-step-done"),
+                     "fail": ("dialog-error-symbolic", "nx-step-fail"),
                      "run": ("media-record-symbolic", "")}[state]
         self.icon.set_from_icon_name(icon)
         if css:
@@ -85,10 +85,10 @@ class UltraNXPage(Gtk.Box):
 
         # ---- версии
         hero = Gtk.Box(spacing=20)
-        hero.add_css_class("sm-hero")
+        hero.add_css_class("nx-hero")
         info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, hexpand=True,
                        valign=Gtk.Align.CENTER)
-        self.hero_title = label("Проверяем версии…", ("sm-hero-title",), wrap=True)
+        self.hero_title = label("Проверяем версии…", ("nx-hero-title",), wrap=True)
         info.append(self.hero_title)
         chips = Gtk.Box(spacing=8)
         self.chip_installed = label("", ("sm-chip",))
@@ -99,7 +99,7 @@ class UltraNXPage(Gtk.Box):
         self.hero_sub = label("", ("sm-hero-sub",), wrap=True)
         info.append(self.hero_sub)
         hero.append(info)
-        self.update_btn = button("Обновить", css=("sm-primary", "pill"),
+        self.update_btn = button("Обновить", css=("nx-primary", "pill"),
                                  on_click=lambda _b: self._ask_update())
         self.update_btn.set_valign(Gtk.Align.CENTER)
         hero.append(self.update_btn)
@@ -119,7 +119,7 @@ class UltraNXPage(Gtk.Box):
         # ---- ход обновления
         self.progress_card, head = card("Ход обновления", "Не выключайте консоль и не закрывайте "
                                         "DBI до конца", "emblem-system-symbolic", "yellow")
-        self.cancel_btn = button("Отменить", "media-playback-stop-symbolic", ("sm-soft",),
+        self.cancel_btn = button("Отменить", "media-playback-stop-symbolic", ("nx-soft",),
                                  on_click=lambda _b: self._cancel_update())
         self.cancel_btn.set_valign(Gtk.Align.CENTER)
         head.append(self.cancel_btn)
@@ -129,7 +129,7 @@ class UltraNXPage(Gtk.Box):
             self.steps[key] = row
             self.progress_card.append(row)
         self.dl_bar = Gtk.ProgressBar(show_text=False)
-        self.dl_bar.add_css_class("sm-mini-progress")
+        self.dl_bar.add_css_class("nx-mini-progress")
         self.progress_card.append(self.dl_bar)
         self.job_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.progress_card.append(self.job_box)
@@ -243,9 +243,9 @@ class UltraNXPage(Gtk.Box):
         # Версия уже в заголовке и чипе «Последняя» — на кнопке не повторяем.
         content.set_label("Переустановить" if same else
                           ("Обновить" if self.installed else "Установить"))
-        for c in ("sm-primary", "sm-soft"):
+        for c in ("nx-primary", "nx-soft"):
             self.update_btn.remove_css_class(c)
-        self.update_btn.add_css_class("sm-soft" if same else "sm-primary")
+        self.update_btn.add_css_class("nx-soft" if same else "nx-primary")
         self.update_btn.set_visible(asset is not None)
         self.update_btn.set_sensitive(ready and not self._busy and self._installed_checked)
 
@@ -415,11 +415,11 @@ class UltraNXPage(Gtk.Box):
                    f"добавлено {len(d.get('added_files', []))}")
             row = Adw.ActionRow(title=GLib.markup_escape_text(title), subtitle=sub)
             text, css = STATUS_TEXT.get(b.status, (b.status, ""))
-            chip = label(text, ("sm-chip",) + ((css,) if css else ()))
+            chip = label(text, ("nx-chip",) + ((css,) if css else ()))
             chip.set_valign(Gtk.Align.CENTER)
             row.add_suffix(chip)
             if b.status in ("installed", "failed"):
-                rb = button("Откатить", "document-revert-symbolic", ("sm-soft",),
+                rb = button("Откатить", "document-revert-symbolic", ("nx-soft",),
                             on_click=lambda _b, b=b: self._rollback(b))
                 rb.set_valign(Gtk.Align.CENTER)
                 row.add_suffix(rb)

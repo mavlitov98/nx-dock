@@ -17,10 +17,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-PORT = int(os.environ.get("SM_PORT", "2121"))
-FTP_ROOT = Path(os.environ["SM_FTP_ROOT"])  # корень тестового сервера на диске
-BACKUP = Path(tempfile.mkdtemp(prefix="sm-backup-"))
-WORK = Path(tempfile.mkdtemp(prefix="sm-work-"))
+PORT = int(os.environ.get("NX_PORT", "2121"))
+FTP_ROOT = Path(os.environ["NX_FTP_ROOT"])  # корень тестового сервера на диске
+BACKUP = Path(tempfile.mkdtemp(prefix="nx-backup-"))
+WORK = Path(tempfile.mkdtemp(prefix="nx-work-"))
 
 cfg = Path(os.environ["XDG_CONFIG_HOME"]) / "nxdock"
 cfg.mkdir(parents=True, exist_ok=True)

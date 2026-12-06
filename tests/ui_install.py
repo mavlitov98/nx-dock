@@ -1,6 +1,6 @@
 """Тест распознавания режимов DBI и установки игр.
 
-Нужны два тестовых сервера: SD (SM_SD_PORT) и установки (SM_INSTALL_PORT, корень SM_INSTALL_ROOT).
+Нужны два тестовых сервера: SD (NX_SD_PORT) и установки (NX_INSTALL_PORT, корень NX_INSTALL_ROOT).
 """
 
 from __future__ import annotations
@@ -14,10 +14,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-SD_PORT = int(os.environ["SM_SD_PORT"])
-INSTALL_PORT = int(os.environ["SM_INSTALL_PORT"])
-INSTALL_ROOT = Path(os.environ["SM_INSTALL_ROOT"])
-WORK = Path(tempfile.mkdtemp(prefix="sm-games-"))
+SD_PORT = int(os.environ["NX_SD_PORT"])
+INSTALL_PORT = int(os.environ["NX_INSTALL_PORT"])
+INSTALL_ROOT = Path(os.environ["NX_INSTALL_ROOT"])
+WORK = Path(tempfile.mkdtemp(prefix="nx-games-"))
 
 cfg = Path(os.environ["XDG_CONFIG_HOME"]) / "nxdock"
 cfg.mkdir(parents=True, exist_ok=True)
@@ -72,7 +72,7 @@ def t_install_mode():
 
 
 def shot(name):
-    out = os.environ.get("SM_SHOTS")
+    out = os.environ.get("NX_SHOTS")
     if not out:
         return
     win = app.window

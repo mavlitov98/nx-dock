@@ -10,7 +10,7 @@ from __future__ import annotations
 import os
 import re
 
-from gi.repository import Adw, Gdk, Gtk
+from gi.repository import Gdk, Gtk
 
 from ..core.paths import human_size
 from ..core.transfers import JobStatus, TransferJob
@@ -93,11 +93,11 @@ class InstallPage(Gtk.Box):
 
         header = Gtk.Box(spacing=10)
         titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-        titles.append(label("Установка игр", ("sm-page-title",)))
+        titles.append(label("Установка игр", ("nx-page-title",)))
         titles.append(label("DBI устанавливает файлы по мере получения — следите за экраном консоли",
-                            ("sm-page-sub",), wrap=True))
+                            ("nx-page-sub",), wrap=True))
         header.append(titles)
-        self.cancel_btn = button("Отменить все", "media-playback-stop-symbolic", ("sm-soft",),
+        self.cancel_btn = button("Отменить все", "media-playback-stop-symbolic", ("nx-soft",),
                                  on_click=lambda _b: self._cancel_all())
         self.cancel_btn.set_valign(Gtk.Align.CENTER)
         header.append(self.cancel_btn)
@@ -108,15 +108,15 @@ class InstallPage(Gtk.Box):
 
         # ---- зона перетаскивания
         self.drop = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        self.drop.add_css_class("sm-dropzone")
+        self.drop.add_css_class("nx-dropzone")
         icon = Gtk.Image.new_from_icon_name("system-software-install-symbolic")
         icon.set_pixel_size(48)
-        icon.add_css_class("sm-glow-blue")
+        icon.add_css_class("nx-glow-blue")
         self.drop.append(icon)
-        self.drop.append(label("Перетащите сюда игры", ("sm-tile-value",), xalign=0.5))
+        self.drop.append(label("Перетащите сюда игры", ("nx-tile-value",), xalign=0.5))
         self.drop.append(label("NSP, NSZ, XCI, XCZ — файлы или папки целиком",
-                               ("sm-dim",), xalign=0.5))
-        pick = button("Выбрать файлы…", "document-open-symbolic", ("sm-primary",),
+                               ("nx-dim",), xalign=0.5))
+        pick = button("Выбрать файлы…", "document-open-symbolic", ("nx-primary",),
                       on_click=lambda _b: self._choose())
         pick.set_halign(Gtk.Align.CENTER)
         pick.set_margin_top(6)
@@ -166,7 +166,7 @@ class InstallPage(Gtk.Box):
             job = self.ctx.transfers.upload(files, self.ctx.session.install_root or "/",
                                             title=title, on_finished=self._finished)
             self.job_ids.add(job.id)
-            cover = GameCover(self.ctx, base, title, 40, 40, "sm-cover-round")
+            cover = GameCover(self.ctx, base, title, 40, 40, "nx-cover-round")
             sub = os.path.basename(files[0]) if len(files) == 1 else describe_group(files)
             self.queue.prepend(TransferRow(job, subtitle=sub, prefix=cover))
         self._sync()

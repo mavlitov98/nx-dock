@@ -5,12 +5,12 @@ from __future__ import annotations
 import threading
 from pathlib import Path
 
-from gi.repository import Adw, GLib, Gtk
+from gi.repository import Adw, Gtk
 
 from ..core.settings import TITLEDB_URL_DEFAULT
 from ..core.tasks import idle, run_async
 from .context import AppContext
-from .widgets import button, choose_files, choose_folder, confirm
+from .widgets import button, choose_files, choose_folder
 
 
 class PreferencesDialog(Adw.PreferencesDialog):

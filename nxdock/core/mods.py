@@ -389,5 +389,3 @@ def dir_size(path: Path) -> int:
     return total
 
 
-def remote_children(client: FtpClient, path: str) -> list[RemoteEntry]:
-    return client.list_dir(path)

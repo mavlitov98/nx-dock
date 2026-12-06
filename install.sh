@@ -27,16 +27,6 @@ then
     exit 1
 fi
 
-# Прежняя версия называлась SwitchManager — убираем её ярлык и команду.
-# Настройки и резервные копии NX Dock перенесёт сам при первом запуске.
-OLD_ID="io.github.switchmanager.SwitchManager"
-if [ -e "$DATA_HOME/applications/$OLD_ID.desktop" ] || [ -e "$BIN_DIR/switchmanager" ]; then
-    echo "→ Удаление прежней версии (SwitchManager)"
-    rm -rf "$DATA_HOME/switchmanager/app"
-    rm -f "$BIN_DIR/switchmanager" "$DATA_HOME/applications/$OLD_ID.desktop" \
-          "$ICON_DIR/$OLD_ID.svg"
-fi
-
 echo "→ Копирование приложения в $APP_DIR"
 rm -rf "$APP_DIR"
 mkdir -p "$APP_DIR"

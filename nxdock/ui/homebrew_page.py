@@ -17,7 +17,7 @@ from ..core.tasks import run_async
 from ..core.transfers import Direction, FileOp, JobStatus, Source, TransferJob
 from .context import AppContext
 from .widgets import (alert, button, card, clamp, confirm, disconnected_status, icon_bubble,
-                      label, open_local_folder, page_head)
+                      label, page_head)
 
 ICON_SIZE = 48
 
@@ -39,7 +39,7 @@ class AppRow(Adw.ActionRow):
         self.icon_slot.set_size_request(ICON_SIZE, ICON_SIZE)
         self.add_prefix(self.icon_slot)
 
-        self.status = label("", ("sm-chip",))
+        self.status = label("", ("nx-chip",))
         self.status.set_valign(Gtk.Align.CENTER)
         self.status.set_visible(False)
         self.add_suffix(self.status)
@@ -81,7 +81,7 @@ class AppRow(Adw.ActionRow):
                 pic = Gtk.Picture(paintable=tex, content_fit=Gtk.ContentFit.COVER,
                                   can_shrink=True)
                 pic.set_size_request(ICON_SIZE, ICON_SIZE)
-                pic.add_css_class("sm-app-icon")
+                pic.add_css_class("nx-app-icon")
                 self.icon_slot.append(pic)
             except GLib.Error:
                 pass
@@ -163,12 +163,12 @@ class HomebrewPage(Gtk.Box):
         sp = Adw.Spinner()
         sp.set_size_request(48, 48)
         loading.append(sp)
-        loading.append(label("Ищем приложения в папке switch…", ("sm-dim",), xalign=0.5))
+        loading.append(label("Ищем приложения в папке switch…", ("nx-dim",), xalign=0.5))
         self.stack.add_named(loading, "loading")
         empty = Adw.StatusPage(icon_name="application-x-executable-symbolic",
                                title="Homebrew не найден",
                                description="В папке switch на SD-карте нет файлов .nro.")
-        empty.add_css_class("sm-empty")
+        empty.add_css_class("nx-empty")
         self.stack.add_named(empty, "empty")
 
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
@@ -187,7 +187,7 @@ class HomebrewPage(Gtk.Box):
         content.append(self.ovl_card)
         content.append(label("Обновления берутся из официальных релизов на GitHub. Перед заменой "
                              "текущая версия сохраняется на ПК — её можно вернуть из меню «⋯».",
-                             ("sm-dim", "caption"), wrap=True))
+                             ("nx-dim", "caption"), wrap=True))
         sw = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
         sw.set_child(clamp(content, 1000))
         self.stack.add_named(sw, "list")
@@ -418,7 +418,3 @@ class HomebrewPage(Gtk.Box):
         confirm(self, f"Удалить {app.display_name}?",
                 f"Файл {app.path} будет удалён с консоли.", "Удалить", do)
 
-    def open_backups(self) -> None:
-        p = self.ctx.settings.backup_path / "Homebrew"
-        p.mkdir(parents=True, exist_ok=True)
-        open_local_folder(str(p))

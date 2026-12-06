@@ -41,7 +41,6 @@ from gi.repository import Gio, GLib, Gtk  # noqa: E402
 
 import nxdock.core.session as session_mod  # noqa: E402
 from nxdock.app import NXDockApp  # noqa: E402
-from nxdock.core import usb_client  # noqa: E402
 
 DEVICE = [("Nintendo Switch (DBI)", Gio.File.new_for_path(str(ROOT)).get_uri(), None)]
 session_mod.find_devices = lambda: list(DEVICE)
@@ -89,7 +88,7 @@ def t_connected():
 
 
 def shot(name):
-    out = os.environ.get("SM_SHOTS")
+    out = os.environ.get("NX_SHOTS")
     if not out:
         return
     win = app.window

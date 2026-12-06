@@ -69,7 +69,7 @@ class SpacePage(Gtk.Box):
 
         header, self.subtitle, actions = page_head(
             "Место на SD", "Что занимает карту: игры, альбом, моды, homebrew")
-        self.scan_btn = button("Анализировать", "system-search-symbolic", ("sm-primary",),
+        self.scan_btn = button("Анализировать", "system-search-symbolic", ("nx-primary",),
                                on_click=lambda _b: self._toggle_scan())
         actions.append(self.scan_btn)
         self.append(header)
@@ -80,7 +80,7 @@ class SpacePage(Gtk.Box):
                                description="NX Dock обойдёт все папки карты и покажет, что "
                                            "занимает место. На большой карте это займёт "
                                            "одну-две минуты.")
-        intro.add_css_class("sm-empty")
+        intro.add_css_class("nx-empty")
         self.stack.add_named(intro, "intro")
 
         scanning = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
@@ -88,8 +88,8 @@ class SpacePage(Gtk.Box):
         sp = Adw.Spinner()
         sp.set_size_request(48, 48)
         scanning.append(sp)
-        scanning.append(label("Сканируем SD-карту…", ("sm-tile-value",), xalign=0.5))
-        self.scan_label = label("", ("sm-dim",), xalign=0.5)
+        scanning.append(label("Сканируем SD-карту…", ("nx-tile-value",), xalign=0.5))
+        self.scan_label = label("", ("nx-dim",), xalign=0.5)
         scanning.append(self.scan_label)
         self.stack.add_named(scanning, "scanning")
         self.stack.add_named(self._build_result(), "result")
@@ -104,9 +104,9 @@ class SpacePage(Gtk.Box):
         content.set_margin_bottom(24)
 
         summary, _h = card("Занято на карте", "", "media-flash-symbolic")
-        self.total_label = label("", ("sm-hero-title",))
+        self.total_label = label("", ("nx-hero-title",))
         summary.append(self.total_label)
-        self.counts_label = label("", ("sm-dim",))
+        self.counts_label = label("", ("nx-dim",))
         summary.append(self.counts_label)
         self.bar = UsageBar()
         summary.append(self.bar)
@@ -127,7 +127,7 @@ class SpacePage(Gtk.Box):
                                on_click=lambda _b: self._open(self.current))
         self.open_btn.set_valign(Gtk.Align.CENTER)
         head.append(self.open_btn)
-        self.crumb = label("", ("sm-chip", "sm-mono"), ellipsize=True)
+        self.crumb = label("", ("nx-chip", "nx-mono"), ellipsize=True)
         self.crumb.set_halign(Gtk.Align.START)
         folders.append(self.crumb)
         self.folder_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
@@ -203,9 +203,9 @@ class SpacePage(Gtk.Box):
         content.set_label("Остановить" if scanning else ("Обновить" if self.tree else
                                                          "Анализировать"))
         content.set_icon_name("media-playback-stop-symbolic" if scanning else "system-search-symbolic")
-        for c in ("sm-primary", "sm-soft"):
+        for c in ("nx-primary", "nx-soft"):
             self.scan_btn.remove_css_class(c)
-        self.scan_btn.add_css_class("sm-soft" if scanning else "sm-primary")
+        self.scan_btn.add_css_class("nx-soft" if scanning else "nx-primary")
 
     # ------------------------------------------------------------ вывод
     def _show_tree(self, tree: space.Node) -> None:
@@ -219,14 +219,14 @@ class SpacePage(Gtk.Box):
         for c in sorted(cats, key=lambda c: c.size, reverse=True):
             item = Gtk.Box(spacing=8)
             dot = Gtk.Box(valign=Gtk.Align.CENTER)
-            dot.add_css_class("sm-legend-dot")
+            dot.add_css_class("nx-legend-dot")
             dot.add_css_class(c.color)
             item.append(dot)
             t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
             t.append(label(c.title, ("heading",)))
             pct = c.size * 100 / total
             share = "<1%" if pct < 1 else f"{pct:.0f}%"
-            t.append(label(f"{human_size(c.size)} · {share}", ("sm-dim", "caption")))
+            t.append(label(f"{human_size(c.size)} · {share}", ("nx-dim", "caption")))
             item.append(t)
             self.legend.append(item)
         self._show_folder(tree)
@@ -236,7 +236,7 @@ class SpacePage(Gtk.Box):
                                 else "корень SD")
             row.set_title_lines(1)
             row.set_subtitle_lines(1)
-            row.add_suffix(label(human_size(n.size), ("sm-chip",)))
+            row.add_suffix(label(human_size(n.size), ("nx-chip",)))
             b = button(icon="folder-open-symbolic", css=("flat",), tooltip="Показать в Файлах",
                        on_click=lambda _b, n=n: self._open(n.parent))
             b.set_valign(Gtk.Align.CENTER)
@@ -270,10 +270,10 @@ class SpacePage(Gtk.Box):
             icon = "folder-symbolic" if c.is_dir else "text-x-generic-symbolic"
             row.add_prefix(Gtk.Image.new_from_icon_name(icon))
             bar = Gtk.ProgressBar(fraction=c.size / biggest, valign=Gtk.Align.CENTER)
-            bar.add_css_class("sm-size-bar")
+            bar.add_css_class("nx-size-bar")
             bar.set_size_request(140, -1)
             row.add_suffix(bar)
-            size = label(human_size(c.size), ("sm-mono",), xalign=1.0)
+            size = label(human_size(c.size), ("nx-mono",), xalign=1.0)
             size.set_width_chars(9)
             row.add_suffix(size)
             if c.is_dir:

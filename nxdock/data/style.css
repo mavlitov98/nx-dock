@@ -1,26 +1,26 @@
 /* NX Dock — тёмная тема в стиле игрового лаунчера */
 
 :root {
-  --sm-red: #ff4b3a;
-  --sm-blue: #12b6ea;
-  --sm-bg-0: #0b0e14;
-  --sm-bg-1: #10141c;
-  --sm-bg-2: #161b25;
-  --sm-bg-3: #1d2330;
-  --sm-line: rgba(255, 255, 255, 0.07);
+  --nx-red: #ff4b3a;
+  --nx-blue: #12b6ea;
+  --nx-bg-0: #0b0e14;
+  --nx-bg-1: #10141c;
+  --nx-bg-2: #161b25;
+  --nx-bg-3: #1d2330;
+  --nx-line: rgba(255, 255, 255, 0.07);
 
-  --window-bg-color: var(--sm-bg-1);
+  --window-bg-color: var(--nx-bg-1);
   --window-fg-color: #e9edf5;
-  --view-bg-color: var(--sm-bg-1);
+  --view-bg-color: var(--nx-bg-1);
   --view-fg-color: #e9edf5;
-  --headerbar-bg-color: var(--sm-bg-1);
+  --headerbar-bg-color: var(--nx-bg-1);
   --headerbar-fg-color: #e9edf5;
   --headerbar-shade-color: rgba(0, 0, 0, 0.35);
-  --sidebar-bg-color: var(--sm-bg-0);
+  --sidebar-bg-color: var(--nx-bg-0);
   --sidebar-fg-color: #e9edf5;
   --sidebar-shade-color: rgba(0, 0, 0, 0.4);
-  --secondary-sidebar-bg-color: var(--sm-bg-0);
-  --card-bg-color: var(--sm-bg-2);
+  --secondary-sidebar-bg-color: var(--nx-bg-0);
+  --card-bg-color: var(--nx-bg-2);
   --card-shade-color: rgba(0, 0, 0, 0.4);
   --popover-bg-color: #1a202b;
   --dialog-bg-color: #161b25;
@@ -37,64 +37,64 @@
 /* Только окна: у всплывающих меню тоже есть класс .background,
    и заливка рисовала бы тёмный прямоугольник вокруг меню. */
 window.background {
-  background-color: var(--sm-bg-1);
+  background-color: var(--nx-bg-1);
 }
 
 /* ---------------- боковая панель ---------------- */
 
-.sm-sidebar {
+.nx-sidebar {
   background-image: linear-gradient(180deg, #0f131b 0%, #0a0d12 100%);
-  border-right: 1px solid var(--sm-line);
+  border-right: 1px solid var(--nx-line);
 }
 
-.sm-brand {
+.nx-brand {
   padding: 18px 18px 14px 18px;
 }
 
-.sm-brand-title {
+.nx-brand-title {
   font-weight: 800;
   font-size: 17px;
   letter-spacing: 0.2px;
 }
 
-.sm-brand-sub {
+.nx-brand-sub {
   font-size: 11px;
   color: alpha(currentColor, 0.5);
   letter-spacing: 1.4px;
   font-weight: 700;
 }
 
-.sm-nav {
+.nx-nav {
   background: transparent;
   padding: 4px 10px;
 }
 
-.sm-nav > row {
+.nx-nav > row {
   border-radius: 10px;
   padding: 9px 12px;
   margin: 2px 0;
   transition: background-color 180ms ease, box-shadow 180ms ease;
 }
 
-.sm-nav > row:hover {
+.nx-nav > row:hover {
   background-color: alpha(white, 0.05);
 }
 
-.sm-nav > row:selected {
+.nx-nav > row:selected {
   background-image: linear-gradient(90deg, alpha(#12b6ea, 0.22), alpha(#12b6ea, 0.04));
   background-color: transparent;
   box-shadow: inset 3px 0 0 #12b6ea;
 }
 
-.sm-nav > row:selected image {
+.nx-nav > row:selected image {
   color: #4cc9f5;
 }
 
-.sm-nav-label {
+.nx-nav-label {
   font-weight: 600;
 }
 
-.sm-badge {
+.nx-badge {
   background-color: #12b6ea;
   color: white;
   border-radius: 99px;
@@ -104,46 +104,46 @@ window.background {
   min-width: 10px;
 }
 
-.sm-status-card {
+.nx-status-card {
   margin: 12px;
   padding: 12px 14px;
   border-radius: 14px;
   background-color: alpha(white, 0.035);
-  border: 1px solid var(--sm-line);
+  border: 1px solid var(--nx-line);
 }
 
-.sm-status-title {
+.nx-status-title {
   font-weight: 700;
 }
 
-.sm-status-sub {
+.nx-status-sub {
   font-size: 12px;
   color: alpha(currentColor, 0.55);
 }
 
-.sm-dot {
+.nx-dot {
   min-width: 10px;
   min-height: 10px;
   border-radius: 99px;
   background-color: #59606d;
 }
 
-.sm-dot.connected {
+.nx-dot.connected {
   background-color: #3ddc97;
   box-shadow: 0 0 10px alpha(#3ddc97, 0.8);
 }
 
-.sm-dot.busy {
+.nx-dot.busy {
   background-color: #ffc14d;
   box-shadow: 0 0 10px alpha(#ffc14d, 0.8);
-  animation: sm-pulse 1.1s ease-in-out infinite;
+  animation: nx-pulse 1.1s ease-in-out infinite;
 }
 
-.sm-dot.offline {
+.nx-dot.offline {
   background-color: #ff6b5e;
 }
 
-@keyframes sm-pulse {
+@keyframes nx-pulse {
   0% { opacity: 1; }
   50% { opacity: 0.35; }
   100% { opacity: 1; }
@@ -151,16 +151,16 @@ window.background {
 
 /* ---------------- заголовки страниц ---------------- */
 
-.sm-page-title {
+.nx-page-title {
   font-size: 26px;
   font-weight: 800;
 }
 
-.sm-page-sub {
+.nx-page-sub {
   color: alpha(currentColor, 0.55);
 }
 
-.sm-section-title {
+.nx-section-title {
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 1.2px;
@@ -169,7 +169,7 @@ window.background {
 
 /* ---------------- hero-баннер ---------------- */
 
-.sm-hero {
+.nx-hero {
   border-radius: 22px;
   padding: 28px;
   background-image:
@@ -180,17 +180,17 @@ window.background {
   box-shadow: 0 18px 40px alpha(black, 0.45);
 }
 
-.sm-hero-title {
+.nx-hero-title {
   font-size: 30px;
   font-weight: 900;
 }
 
-.sm-hero-sub {
+.nx-hero-sub {
   color: alpha(white, 0.75);
   font-size: 15px;
 }
 
-.sm-chip {
+.nx-chip {
   border-radius: 99px;
   padding: 4px 12px;
   background-color: alpha(white, 0.08);
@@ -199,44 +199,26 @@ window.background {
   font-weight: 700;
 }
 
-.sm-chip.success { color: #3ddc97; background-color: alpha(#3ddc97, 0.12); border-color: alpha(#3ddc97, 0.3); }
-.sm-chip.warning { color: #ffc14d; background-color: alpha(#ffc14d, 0.12); border-color: alpha(#ffc14d, 0.3); }
-.sm-chip.error   { color: #ff6b5e; background-color: alpha(#ff6b5e, 0.12); border-color: alpha(#ff6b5e, 0.3); }
-.sm-chip.accent  { color: #4cc9f5; background-color: alpha(#12b6ea, 0.12); border-color: alpha(#12b6ea, 0.3); }
+.nx-chip.success { color: #3ddc97; background-color: alpha(#3ddc97, 0.12); border-color: alpha(#3ddc97, 0.3); }
+.nx-chip.warning { color: #ffc14d; background-color: alpha(#ffc14d, 0.12); border-color: alpha(#ffc14d, 0.3); }
+.nx-chip.error   { color: #ff6b5e; background-color: alpha(#ff6b5e, 0.12); border-color: alpha(#ff6b5e, 0.3); }
+.nx-chip.accent  { color: #4cc9f5; background-color: alpha(#12b6ea, 0.12); border-color: alpha(#12b6ea, 0.3); }
 
 /* ---------------- карточки ---------------- */
 
-.sm-card {
+.nx-card {
   border-radius: 18px;
-  background-color: var(--sm-bg-2);
-  border: 1px solid var(--sm-line);
+  background-color: var(--nx-bg-2);
+  border: 1px solid var(--nx-line);
   padding: 20px;
 }
 
-.sm-tile {
-  border-radius: 16px;
-  background-color: var(--sm-bg-2);
-  border: 1px solid var(--sm-line);
-  padding: 16px;
-  transition: all 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.sm-tile:hover {
-  background-color: var(--sm-bg-3);
-  border-color: alpha(#12b6ea, 0.4);
-}
-
-.sm-tile-value {
+.nx-tile-value {
   font-size: 15px;
   font-weight: 800;
 }
 
-.sm-tile-label {
-  font-size: 12px;
-  color: alpha(currentColor, 0.55);
-}
-
-.sm-icon-bubble {
+.nx-icon-bubble {
   border-radius: 12px;
   min-width: 40px;
   min-height: 40px;
@@ -244,94 +226,94 @@ window.background {
   color: #4cc9f5;
 }
 
-.sm-icon-bubble.red {
+.nx-icon-bubble.red {
   background-color: alpha(#ff4b3a, 0.14);
   color: #ff7a66;
 }
 
-.sm-icon-bubble.green {
+.nx-icon-bubble.green {
   background-color: alpha(#3ddc97, 0.14);
   color: #3ddc97;
 }
 
-.sm-icon-bubble.yellow {
+.nx-icon-bubble.yellow {
   background-color: alpha(#ffc14d, 0.14);
   color: #ffc14d;
 }
 
 /* ---------------- игровые карточки ---------------- */
 
-flowbox.sm-games > flowboxchild {
+flowbox.nx-games > flowboxchild {
   padding: 0;
   border-radius: 18px;
   background: none;
 }
 
-flowbox.sm-games > flowboxchild:focus-visible {
+flowbox.nx-games > flowboxchild:focus-visible {
   outline: 2px solid #12b6ea;
   outline-offset: 2px;
 }
 
-.sm-game-card {
+.nx-game-card {
   border-radius: 18px;
-  background-color: var(--sm-bg-2);
-  border: 1px solid var(--sm-line);
+  background-color: var(--nx-bg-2);
+  border: 1px solid var(--nx-line);
   transition: all 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
   box-shadow: 0 6px 18px alpha(black, 0.25);
 }
 
-.sm-game-card:hover {
-  background-color: var(--sm-bg-3);
+.nx-game-card:hover {
+  background-color: var(--nx-bg-3);
   border-color: alpha(#12b6ea, 0.55);
   box-shadow: 0 14px 30px alpha(black, 0.45), 0 0 0 1px alpha(#12b6ea, 0.25);
   transform: translateY(-4px);
 }
 
-.sm-cover {
+.nx-cover {
   border-radius: 17px 17px 0 0;
 }
 
-.sm-cover-round {
+.nx-cover-round {
   border-radius: 14px;
 }
 
-.sm-cover-fallback {
+.nx-cover-fallback {
   font-size: 38px;
   font-weight: 900;
   color: alpha(white, 0.92);
   text-shadow: 0 3px 12px alpha(black, 0.4);
 }
 
-.sm-cover-fallback.medium {
+.nx-cover-fallback.medium {
   font-size: 30px;
 }
 
-.sm-cover-fallback.tiny {
+.nx-cover-fallback.tiny {
   font-size: 14px;
   text-shadow: none;
 }
 
-.sm-grad-0 { background-image: linear-gradient(135deg, #ff4b3a, #7a1d4f); }
-.sm-grad-1 { background-image: linear-gradient(135deg, #12b6ea, #2b3aa8); }
-.sm-grad-2 { background-image: linear-gradient(135deg, #3ddc97, #10627a); }
-.sm-grad-3 { background-image: linear-gradient(135deg, #ffc14d, #c2410c); }
-.sm-grad-4 { background-image: linear-gradient(135deg, #a78bfa, #4c1d95); }
-.sm-grad-5 { background-image: linear-gradient(135deg, #f472b6, #9d174d); }
-.sm-grad-6 { background-image: linear-gradient(135deg, #22d3ee, #0f766e); }
-.sm-grad-7 { background-image: linear-gradient(135deg, #fb923c, #7c2d12); }
+.nx-grad-0 { background-image: linear-gradient(135deg, #ff4b3a, #7a1d4f); }
+.nx-grad-1 { background-image: linear-gradient(135deg, #12b6ea, #2b3aa8); }
+.nx-grad-2 { background-image: linear-gradient(135deg, #3ddc97, #10627a); }
+.nx-grad-3 { background-image: linear-gradient(135deg, #ffc14d, #c2410c); }
+.nx-grad-4 { background-image: linear-gradient(135deg, #a78bfa, #4c1d95); }
+.nx-grad-5 { background-image: linear-gradient(135deg, #f472b6, #9d174d); }
+.nx-grad-6 { background-image: linear-gradient(135deg, #22d3ee, #0f766e); }
+.nx-grad-7 { background-image: linear-gradient(135deg, #fb923c, #7c2d12); }
 
-.sm-game-name {
+.nx-game-name {
   font-weight: 800;
   font-size: 14px;
 }
 
-.sm-game-id {
+.nx-game-id {
   font-family: monospace;
   font-size: 11px;
   color: alpha(currentColor, 0.5);
 }
 
-.sm-tag {
+.nx-tag {
   border-radius: 6px;
   padding: 1px 7px;
   /* 10px/800 в Noto Sans смазывает узкие буквы (Т сливалась с соседними) */
@@ -342,125 +324,125 @@ flowbox.sm-games > flowboxchild:focus-visible {
   color: #6fd6fa;
 }
 
-.sm-tag.red {
+.nx-tag.red {
   background-color: alpha(#ff4b3a, 0.15);
   color: #ff8a78;
 }
 
-.sm-tag.green {
+.nx-tag.green {
   background-color: alpha(#3ddc97, 0.15);
   color: #5fe6ab;
 }
 
-.sm-tag.yellow {
+.nx-tag.yellow {
   background-color: alpha(#ffc14d, 0.15);
   color: #ffd17a;
 }
 
 /* ---------------- детальная страница игры ---------------- */
 
-.sm-detail-header {
+.nx-detail-header {
   border-radius: 22px;
   padding: 22px;
   background-image: linear-gradient(135deg, #1b2130 0%, #12161f 100%);
-  border: 1px solid var(--sm-line);
+  border: 1px solid var(--nx-line);
 }
 
-.sm-detail-title {
+.nx-detail-title {
   font-size: 24px;
   font-weight: 900;
 }
 
 /* ---------------- файловый менеджер ---------------- */
 
-.sm-pane {
+.nx-pane {
   border-radius: 16px;
-  background-color: var(--sm-bg-2);
-  border: 1px solid var(--sm-line);
+  background-color: var(--nx-bg-2);
+  border: 1px solid var(--nx-line);
 }
 
-.sm-pane.drop-hover {
+.nx-pane.drop-hover {
   border-color: #12b6ea;
   box-shadow: inset 0 0 0 2px alpha(#12b6ea, 0.55);
   background-color: alpha(#12b6ea, 0.06);
 }
 
-.sm-pane-header {
+.nx-pane-header {
   padding: 12px 12px 8px 14px;
 }
 
-.sm-pane-title {
+.nx-pane-title {
   font-weight: 800;
   font-size: 15px;
 }
 
-.sm-path-entry {
+.nx-path-entry {
   border-radius: 10px;
   background-color: alpha(black, 0.25);
   font-family: monospace;
   font-size: 12px;
 }
 
-.sm-pane columnview,
-.sm-pane columnview > listview {
+.nx-pane columnview,
+.nx-pane columnview > listview {
   background-color: transparent;
 }
 
-.sm-pane columnview > header > button {
+.nx-pane columnview > header > button {
   background: transparent;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.6px;
   color: alpha(currentColor, 0.5);
-  border-bottom: 1px solid var(--sm-line);
+  border-bottom: 1px solid var(--nx-line);
 }
 
-.sm-pane columnview > listview > row {
+.nx-pane columnview > listview > row {
   border-radius: 8px;
   margin: 0 6px;
   transition: background-color 120ms ease;
 }
 
-.sm-pane columnview > listview > row:hover {
+.nx-pane columnview > listview > row:hover {
   background-color: alpha(white, 0.04);
 }
 
-.sm-pane columnview > listview > row:selected {
+.nx-pane columnview > listview > row:selected {
   background-color: alpha(#12b6ea, 0.2);
 }
 
-.sm-pane-footer {
+.nx-pane-footer {
   padding: 6px 14px;
   font-size: 12px;
   color: alpha(currentColor, 0.5);
-  border-top: 1px solid var(--sm-line);
+  border-top: 1px solid var(--nx-line);
 }
 
-.sm-file-icon.folder {
+.nx-file-icon.folder {
   color: #ffc14d;
 }
 
-.sm-file-icon.archive {
+.nx-file-icon.archive {
   color: #a78bfa;
 }
 
-.sm-file-icon.game {
+.nx-file-icon.game {
   color: #ff7a66;
 }
 
-.sm-file-icon.file {
+.nx-file-icon.file {
   color: alpha(currentColor, 0.6);
 }
 
-.sm-dim {
+.nx-dim {
   color: alpha(currentColor, 0.55);
 }
 
-.sm-mono {
+.nx-mono {
   font-family: monospace;
 }
 
-.sm-transfer-rail button {
+.nx-transfer-rail button {
   min-width: 44px;
   min-height: 44px;
   border-radius: 14px;
@@ -468,19 +450,19 @@ flowbox.sm-games > flowboxchild:focus-visible {
 
 /* ---------------- передачи ---------------- */
 
-.sm-transfer {
+.nx-transfer {
   border-radius: 16px;
-  background-color: var(--sm-bg-2);
-  border: 1px solid var(--sm-line);
+  background-color: var(--nx-bg-2);
+  border: 1px solid var(--nx-line);
   padding: 14px 16px;
 }
 
-.sm-transfer .sm-transfer-file progressbar trough,
-.sm-transfer .sm-transfer-file progressbar progress {
+.nx-transfer .nx-transfer-file progressbar trough,
+.nx-transfer .nx-transfer-file progressbar progress {
   min-height: 4px;
 }
 
-button.sm-stop {
+button.nx-stop {
   min-width: 34px;
   min-height: 34px;
   padding: 0;
@@ -488,42 +470,42 @@ button.sm-stop {
   background-color: alpha(#ff6b5e, 0.14);
 }
 
-button.sm-stop:hover {
+button.nx-stop:hover {
   color: white;
   background-color: #ff6b5e;
 }
 
-.sm-transfer progressbar trough {
+.nx-transfer progressbar trough {
   min-height: 8px;
   border-radius: 99px;
   background-color: alpha(white, 0.07);
 }
 
-.sm-transfer progressbar progress {
+.nx-transfer progressbar progress {
   min-height: 8px;
   border-radius: 99px;
   background-image: linear-gradient(90deg, #12b6ea, #6fe0ff);
 }
 
-.sm-transfer.upload progressbar progress {
+.nx-transfer.upload progressbar progress {
   background-image: linear-gradient(90deg, #ff4b3a, #ff9a6b);
 }
 
-.sm-transfer.done progressbar progress {
+.nx-transfer.done progressbar progress {
   background-image: linear-gradient(90deg, #22b07a, #3ddc97);
 }
 
-.sm-transfer.failed progressbar progress {
+.nx-transfer.failed progressbar progress {
   background-image: none;
   background-color: #ff6b5e;
 }
 
-.sm-mini-progress trough {
+.nx-mini-progress trough {
   min-height: 4px;
   border-radius: 99px;
 }
 
-.sm-mini-progress progress {
+.nx-mini-progress progress {
   min-height: 4px;
   border-radius: 99px;
   background-image: linear-gradient(90deg, #ff4b3a, #12b6ea);
@@ -531,7 +513,7 @@ button.sm-stop:hover {
 
 /* ---------------- кнопки ---------------- */
 
-button.sm-primary {
+button.nx-primary {
   background-image: linear-gradient(135deg, #12b6ea, #0b84c4);
   color: white;
   font-weight: 800;
@@ -541,46 +523,38 @@ button.sm-primary {
   transition: all 180ms ease;
 }
 
-button.sm-primary:hover {
+button.nx-primary:hover {
   background-image: linear-gradient(135deg, #2cc4f3, #0f93d6);
   box-shadow: 0 8px 24px alpha(#12b6ea, 0.45);
 }
 
-button.sm-primary:disabled {
+button.nx-primary:disabled {
   background-image: none;
   background-color: alpha(white, 0.08);
   box-shadow: none;
 }
 
-button.sm-danger {
-  background-image: linear-gradient(135deg, #ff5a45, #d42a1d);
-  color: white;
-  font-weight: 800;
-  border-radius: 12px;
-  padding: 10px 22px;
-}
-
-button.sm-soft {
+button.nx-soft {
   border-radius: 12px;
   padding: 8px 16px;
   font-weight: 700;
   background-color: alpha(white, 0.07);
 }
 
-button.sm-soft:hover {
+button.nx-soft:hover {
   background-color: alpha(white, 0.12);
 }
 
-.sm-form row.entry,
-.sm-form row {
+.nx-form row.entry,
+.nx-form row {
   background-color: transparent;
 }
 
-.sm-form {
+.nx-form {
   border-radius: 14px;
 }
 
-.sm-steps label.sm-step-num {
+.nx-steps label.nx-step-num {
   min-width: 26px;
   min-height: 26px;
   border-radius: 99px;
@@ -590,30 +564,22 @@ button.sm-soft:hover {
   font-size: 12px;
 }
 
-.sm-empty {
+.nx-empty {
   padding: 40px;
 }
 
-banner.sm-banner-warn > revealer > widget {
-  background-color: alpha(#ffc14d, 0.16);
-}
-
-searchentry.sm-search {
+searchentry.nx-search {
   border-radius: 12px;
   min-height: 36px;
 }
 
-.sm-glow-red {
-  color: #ff7a66;
-}
-
-.sm-glow-blue {
+.nx-glow-blue {
   color: #4cc9f5;
 }
 
 /* ---------------- установка игр ---------------- */
 
-.sm-dropzone {
+.nx-dropzone {
   border-radius: 22px;
   padding: 40px 24px;
   border: 2px dashed alpha(#12b6ea, 0.35);
@@ -621,22 +587,22 @@ searchentry.sm-search {
   transition: all 180ms ease;
 }
 
-.sm-dropzone.drop-hover {
+.nx-dropzone.drop-hover {
   border-color: #12b6ea;
   background-color: alpha(#12b6ea, 0.12);
 }
 
 /* ---------------- группы навигации ---------------- */
 
-.sm-nav > row.sm-nav-group-row,
-.sm-nav > row.sm-nav-group-row:hover {
+.nx-nav > row.nx-nav-group-row,
+.nx-nav > row.nx-nav-group-row:hover {
   background: none;
   box-shadow: none;
   padding: 14px 12px 4px 12px;
   min-height: 0;
 }
 
-.sm-nav-group {
+.nx-nav-group {
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1px;
@@ -645,52 +611,52 @@ searchentry.sm-search {
 
 /* ---------------- моды: отключённые и переключатель ---------------- */
 
-.sm-game-card.disabled .sm-cover,
-.sm-game-card.disabled .sm-game-name,
-.sm-game-card.disabled .sm-game-id {
+.nx-game-card.disabled .nx-cover,
+.nx-game-card.disabled .nx-game-name,
+.nx-game-card.disabled .nx-game-id {
   opacity: 0.45;
 }
 
-.sm-game-card switch {
+.nx-game-card switch {
   transform: scale(0.85);
 }
 
-.sm-toggle-card {
+.nx-toggle-card {
   padding: 14px 18px;
   border-radius: 16px;
   background-color: alpha(white, 0.04);
-  border: 1px solid var(--sm-line);
+  border: 1px solid var(--nx-line);
 }
 
-.sm-tabs {
+.nx-tabs {
   margin-top: 4px;
 }
 
 /* ---------------- место на SD ---------------- */
 
-.sm-legend-dot {
+.nx-legend-dot {
   min-width: 12px;
   min-height: 12px;
   border-radius: 99px;
 }
 
-.sm-legend-dot.red    { background-color: #ff4b3a; }
-.sm-legend-dot.blue   { background-color: #12b5eb; }
-.sm-legend-dot.yellow { background-color: #ffc733; }
-.sm-legend-dot.green  { background-color: #3dd680; }
-.sm-legend-dot.purple { background-color: #a87aff; }
-.sm-legend-dot.orange { background-color: #ff8f33; }
-.sm-legend-dot.teal   { background-color: #33d9cc; }
-.sm-legend-dot.pink   { background-color: #ff73b3; }
-.sm-legend-dot.gray   { background-color: #8c94a6; }
+.nx-legend-dot.red    { background-color: #ff4b3a; }
+.nx-legend-dot.blue   { background-color: #12b5eb; }
+.nx-legend-dot.yellow { background-color: #ffc733; }
+.nx-legend-dot.green  { background-color: #3dd680; }
+.nx-legend-dot.purple { background-color: #a87aff; }
+.nx-legend-dot.orange { background-color: #ff8f33; }
+.nx-legend-dot.teal   { background-color: #33d9cc; }
+.nx-legend-dot.pink   { background-color: #ff73b3; }
+.nx-legend-dot.gray   { background-color: #8c94a6; }
 
-.sm-size-bar trough {
+.nx-size-bar trough {
   min-height: 6px;
   border-radius: 99px;
   background-color: alpha(white, 0.06);
 }
 
-.sm-size-bar progress {
+.nx-size-bar progress {
   min-height: 6px;
   border-radius: 99px;
   background-image: linear-gradient(90deg, #ff4b3a, #ff8a5c);
@@ -698,23 +664,23 @@ searchentry.sm-search {
 
 /* ---------------- homebrew ---------------- */
 
-.sm-app-icon {
+.nx-app-icon {
   border-radius: 12px;
 }
 
 /* ---------------- шаги обновления ---------------- */
 
-.sm-step-idle { color: alpha(#e9edf5, 0.25); }
-.sm-step-done { color: #3ddc97; }
-.sm-step-fail { color: #ff6b5e; }
+.nx-step-idle { color: alpha(#e9edf5, 0.25); }
+.nx-step-done { color: #3ddc97; }
+.nx-step-fail { color: #ff6b5e; }
 
-.sm-offline-hint {
+.nx-offline-hint {
   padding: 14px 16px;
   border-radius: 14px;
   background-color: alpha(white, 0.03);
   border: 1px dashed alpha(white, 0.1);
 }
 
-.sm-hero.compact {
+.nx-hero.compact {
   padding: 22px 28px;
 }

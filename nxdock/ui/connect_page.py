@@ -41,18 +41,18 @@ class ConnectPage(Gtk.Box):
     # ------------------------------------------------------------ hero
     def _build_hero(self) -> Gtk.Widget:
         hero = Gtk.Box(spacing=24)
-        hero.add_css_class("sm-hero")
+        hero.add_css_class("nx-hero")
         hero.add_css_class("compact")
         text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, hexpand=True,
                        valign=Gtk.Align.CENTER)
         text.append(label("NINTENDO SWITCH OLED", ("sm-brand-sub",)))
         self.hero_title = label("Подключите консоль", ("sm-hero-title",), wrap=True)
         text.append(self.hero_title)
-        self.hero_sub = label("", ("sm-hero-sub",), wrap=True)
+        self.hero_sub = label("", ("nx-hero-sub",), wrap=True)
         text.append(self.hero_sub)
 
         # Статус и адрес уже показаны в боковой панели — здесь только корень SD.
-        self.chip_root = label("", ("sm-chip", "accent"))
+        self.chip_root = label("", ("nx-chip", "accent"))
         self.chip_root.set_halign(Gtk.Align.START)
         self.chip_root.set_margin_top(6)
         text.append(self.chip_root)
@@ -70,12 +70,12 @@ class ConnectPage(Gtk.Box):
     def _build_form(self) -> Gtk.Widget:
         s = self.ctx.settings
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
-        card.add_css_class("sm-card")
+        card.add_css_class("nx-card")
         head = Gtk.Box(spacing=12)
         head.append(icon_bubble("network-wired-symbolic"))
         ht = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
-        ht.append(label("Параметры подключения", ("sm-pane-title",)))
-        self.form_hint = label("", ("sm-dim", "caption"), wrap=True)
+        ht.append(label("Параметры подключения", ("nx-pane-title",)))
+        self.form_hint = label("", ("nx-dim", "caption"), wrap=True)
         ht.append(self.form_hint)
         head.append(ht)
         card.append(head)
@@ -101,7 +101,7 @@ class ConnectPage(Gtk.Box):
 
         group = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         group.add_css_class("boxed-list")
-        group.add_css_class("sm-form")
+        group.add_css_class("nx-form")
 
         self.host_row = Adw.EntryRow(title="IP-адрес консоли", text=s.host)
         self.host_row.connect("entry-activated", lambda *_a: self._connect())
@@ -139,12 +139,12 @@ class ConnectPage(Gtk.Box):
 
         self.recent_box = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=4,
                                       column_spacing=6, row_spacing=6)
-        self.recent_title = label("Недавние", ("sm-dim", "caption"))
+        self.recent_title = label("Недавние", ("nx-dim", "caption"))
         card.append(self.recent_title)
         card.append(self.recent_box)
         self._fill_recent()
 
-        self.connect_btn = button("Подключиться", "insert-link-symbolic", ("sm-primary",),
+        self.connect_btn = button("Подключиться", "insert-link-symbolic", ("nx-primary",),
                                   on_click=lambda _b: self._toggle_connection())
         self.connect_btn.set_margin_top(4)
         card.append(self.connect_btn)
@@ -209,7 +209,7 @@ class ConnectPage(Gtk.Box):
         self.recent_title.set_visible(bool(hosts))
         self.recent_box.set_visible(bool(hosts))
         for h in hosts:
-            b = button(h, css=("sm-soft", "pill"), on_click=lambda _b, h=h: self._use_recent(h))
+            b = button(h, css=("nx-soft", "pill"), on_click=lambda _b, h=h: self._use_recent(h))
             self.recent_box.append(b)
 
     def _use_recent(self, entry: str) -> None:
@@ -271,8 +271,8 @@ class ConnectPage(Gtk.Box):
             b = Gtk.Button()
             b.add_css_class("flat")
             t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-            t.append(label(f"{f.host}:{f.port}", ("sm-mono",)))
-            t.append(label(f.banner[:48] or "FTP-сервер", ("sm-dim", "caption")))
+            t.append(label(f"{f.host}:{f.port}", ("nx-mono",)))
+            t.append(label(f.banner[:48] or "FTP-сервер", ("nx-dim", "caption")))
             b.set_child(t)
             b.connect("clicked", lambda _b, f=f: self._use_found(f))
             box.append(b)
@@ -282,12 +282,12 @@ class ConnectPage(Gtk.Box):
     # ------------------------------------------------------------ инструкция
     def _build_help(self) -> Gtk.Widget:
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
-        card.add_css_class("sm-card")
+        card.add_css_class("nx-card")
         head = Gtk.Box(spacing=12)
         head.append(icon_bubble("dialog-information-symbolic", "yellow"))
         ht = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
-        ht.append(label("Как подключиться", ("sm-pane-title",)))
-        ht.append(label("Около минуты на первую настройку", ("sm-dim", "caption")))
+        ht.append(label("Как подключиться", ("nx-pane-title",)))
+        ht.append(label("Около минуты на первую настройку", ("nx-dim", "caption")))
         head.append(ht)
         card.append(head)
         self.help_stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE,
@@ -328,19 +328,19 @@ class ConnectPage(Gtk.Box):
     def _steps_box(steps: list[tuple[str, str]], tip_text: str) -> Gtk.Widget:
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
-        box.add_css_class("sm-steps")
+        box.add_css_class("nx-steps")
         for i, (title, sub) in enumerate(steps, 1):
             row = Gtk.Box(spacing=12)
             num = Gtk.Label(label=str(i), valign=Gtk.Align.START)
-            num.add_css_class("sm-step-num")
+            num.add_css_class("nx-step-num")
             row.append(num)
             t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
             t.append(label(title, ("heading",), wrap=True))
-            t.append(label(sub, ("sm-dim", "caption"), wrap=True))
+            t.append(label(sub, ("nx-dim", "caption"), wrap=True))
             row.append(t)
             box.append(row)
         outer.append(box)
-        outer.append(label(tip_text, ("sm-dim", "caption"), wrap=True))
+        outer.append(label(tip_text, ("nx-dim", "caption"), wrap=True))
         return outer
 
     # ------------------------------------------------------------ состояние
@@ -372,18 +372,18 @@ class ConnectPage(Gtk.Box):
             if st == State.WAITING:
                 content.set_label("Не ждать")
                 content.set_icon_name("media-playback-stop-symbolic")
-                btn.remove_css_class("sm-primary")
-                btn.add_css_class("sm-soft")
+                btn.remove_css_class("nx-primary")
+                btn.add_css_class("nx-soft")
             elif connected or st == State.RECONNECTING:
                 content.set_label("Отключиться")
                 content.set_icon_name("network-offline-symbolic")
-                btn.remove_css_class("sm-primary")
-                btn.add_css_class("sm-soft")
+                btn.remove_css_class("nx-primary")
+                btn.add_css_class("nx-soft")
             else:
                 content.set_label("Подключение…" if busy else "Подключиться")
                 content.set_icon_name("insert-link-symbolic")
-                btn.add_css_class("sm-primary")
-                btn.remove_css_class("sm-soft")
+                btn.add_css_class("nx-primary")
+                btn.remove_css_class("nx-soft")
             btn.set_sensitive(st != State.CONNECTING)
 
         install = self.ctx.session.mode == MODE_INSTALL

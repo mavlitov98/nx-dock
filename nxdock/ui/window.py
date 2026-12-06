@@ -56,11 +56,11 @@ class _NavRow(Gtk.ListBoxRow):
         box = Gtk.Box(spacing=12)
         img = Gtk.Image.new_from_icon_name(icon)
         box.append(img)
-        lbl = label(title, ("sm-nav-label",))
+        lbl = label(title, ("nx-nav-label",))
         lbl.set_hexpand(True)
         box.append(lbl)
         self.badge = Gtk.Label()
-        self.badge.add_css_class("sm-badge")
+        self.badge.add_css_class("nx-badge")
         self.badge.set_visible(False)
         box.append(self.badge)
         self.set_child(box)
@@ -123,10 +123,10 @@ class MainWindow(Adw.ApplicationWindow):
     # ================================================================ сайдбар
     def _build_sidebar(self) -> Gtk.Widget:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        box.add_css_class("sm-sidebar")
+        box.add_css_class("nx-sidebar")
 
         brand = Gtk.Box(spacing=12)
-        brand.add_css_class("sm-brand")
+        brand.add_css_class("nx-brand")
         if APP_ICON.exists():
             logo = Gtk.Image.new_from_file(str(APP_ICON))
             logo.set_pixel_size(40)
@@ -139,14 +139,14 @@ class MainWindow(Adw.ApplicationWindow):
         box.append(brand)
 
         self.nav = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, valign=Gtk.Align.START)
-        self.nav.add_css_class("sm-nav")
+        self.nav.add_css_class("nx-nav")
         self.nav_rows: dict[str, _NavRow] = {}
         self.group_rows: dict[str, Gtk.ListBoxRow] = {}
         for key, title, icon, group in NAV:
             if group and group not in self.group_rows:
                 grow = Gtk.ListBoxRow(selectable=False, activatable=False, focusable=False)
-                grow.add_css_class("sm-nav-group-row")
-                grow.set_child(label(group.upper(), ("sm-nav-group",)))
+                grow.add_css_class("nx-nav-group-row")
+                grow.set_child(label(group.upper(), ("nx-nav-group",)))
                 self.group_rows[group] = grow
                 self.nav.append(grow)
             row = _NavRow(key, title, icon, group)
@@ -162,9 +162,9 @@ class MainWindow(Adw.ApplicationWindow):
         self.mini = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         self.mini.set_margin_start(16)
         self.mini.set_margin_end(16)
-        self.mini_label = label("", ("sm-dim", "caption"), ellipsize=True)
+        self.mini_label = label("", ("nx-dim", "caption"), ellipsize=True)
         self.mini_bar = Gtk.ProgressBar()
-        self.mini_bar.add_css_class("sm-mini-progress")
+        self.mini_bar.add_css_class("nx-mini-progress")
         self.mini.append(self.mini_label)
         self.mini.append(self.mini_bar)
         self.mini.set_visible(False)
@@ -172,13 +172,13 @@ class MainWindow(Adw.ApplicationWindow):
 
         # Карточка статуса
         status = Gtk.Box(spacing=12)
-        status.add_css_class("sm-status-card")
+        status.add_css_class("nx-status-card")
         self.dot = Gtk.Box(valign=Gtk.Align.CENTER)
-        self.dot.add_css_class("sm-dot")
+        self.dot.add_css_class("nx-dot")
         status.append(self.dot)
         st = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-        self.status_title = label("", ("sm-status-title",), ellipsize=True)
-        self.status_sub = label("", ("sm-status-sub",), ellipsize=True)
+        self.status_title = label("", ("nx-status-title",), ellipsize=True)
+        self.status_sub = label("", ("nx-status-sub",), ellipsize=True)
         st.append(self.status_title)
         st.append(self.status_sub)
         status.append(st)
@@ -266,7 +266,6 @@ class MainWindow(Adw.ApplicationWindow):
     # ================================================================ статус
     def _sync_status(self) -> None:
         st = State(self.ctx.session.state)
-        s = self.ctx.settings
         for c in ("connected", "busy", "offline"):
             self.dot.remove_css_class(c)
         self.dot.add_css_class({State.CONNECTED: "connected", State.CONNECTING: "busy",

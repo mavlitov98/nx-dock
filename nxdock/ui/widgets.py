@@ -34,7 +34,7 @@ def icon_bubble(icon: str, color: str = "", size: int = 20) -> Gtk.Widget:
     img.set_halign(Gtk.Align.CENTER)
     img.set_valign(Gtk.Align.CENTER)
     box = Gtk.CenterBox(halign=Gtk.Align.START, valign=Gtk.Align.CENTER, vexpand=False)
-    box.add_css_class("sm-icon-bubble")
+    box.add_css_class("nx-icon-bubble")
     if color:
         box.add_css_class(color)
     box.set_center_widget(img)
@@ -43,7 +43,7 @@ def icon_bubble(icon: str, color: str = "", size: int = 20) -> Gtk.Widget:
 
 def tag(text: str, color: str = "") -> Gtk.Label:
     lbl = Gtk.Label(label=text.upper(), valign=Gtk.Align.CENTER)
-    lbl.add_css_class("sm-tag")
+    lbl.add_css_class("nx-tag")
     if color:
         lbl.add_css_class(color)
     return lbl
@@ -71,7 +71,7 @@ def button(label_text: str = "", icon: str = "", css: tuple[str, ...] = (),
 
 
 def gradient_class(seed: str) -> str:
-    return f"sm-grad-{zlib.crc32(seed.encode()) % 8}"
+    return f"nx-grad-{zlib.crc32(seed.encode()) % 8}"
 
 
 def initials(name: str) -> str:
@@ -85,7 +85,7 @@ class GameCover(Gtk.Overlay):
     """Обложка игры: иконка из eShop (кэшируется) или градиент с инициалами."""
 
     def __init__(self, ctx: AppContext, title_id: str, name: str, width: int, height: int,
-                 css: str = "sm-cover"):
+                 css: str = "nx-cover"):
         super().__init__()
         self.set_size_request(width, height)
         self.set_overflow(Gtk.Overflow.HIDDEN)
@@ -102,7 +102,7 @@ class GameCover(Gtk.Overlay):
         lbl = Gtk.Label(label=initials(name), halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER,
                         hexpand=True)
         fallback.set_size_request(width, height)
-        lbl.add_css_class("sm-cover-fallback")
+        lbl.add_css_class("nx-cover-fallback")
         # Размер инициалов по размеру обложки, чтобы они не раздвигали маленькую обложку.
         if width < 60:
             lbl.add_css_class("tiny")
@@ -277,16 +277,8 @@ def open_local_folder(path: str) -> None:
         pass
 
 
-def page_header(title: str, subtitle: str = "") -> Gtk.Box:
-    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-    box.append(label(title, ("sm-page-title",)))
-    if subtitle:
-        box.append(label(subtitle, ("sm-page-sub",), wrap=True))
-    return box
-
-
 def section_title(text: str) -> Gtk.Label:
-    return label(text.upper(), ("sm-section-title",))
+    return label(text.upper(), ("nx-section-title",))
 
 
 def clamp(child: Gtk.Widget, max_size: int = 1100) -> Adw.Clamp:
@@ -305,11 +297,11 @@ def disconnected_status(ctx: AppContext, title: str = "Нет подключен
     status = Adw.StatusPage(
         icon_name="network-offline-symbolic", title=title,
         description="Запустите DBI на Switch и подключитесь по Wi-Fi или USB-кабелю.")
-    btn = button("Подключиться", "insert-link-symbolic", ("sm-primary", "pill"),
+    btn = button("Подключиться", "insert-link-symbolic", ("nx-primary", "pill"),
                   on_click=lambda _b: ctx.navigate("connect"))
     btn.set_halign(Gtk.Align.CENTER)
     status.set_child(btn)
-    status.add_css_class("sm-empty")
+    status.add_css_class("nx-empty")
     return status
 
 
@@ -317,8 +309,8 @@ def page_head(title: str, subtitle: str = "") -> tuple[Gtk.Box, Gtk.Label, Gtk.B
     """Шапка страницы: (шапка, подзаголовок, контейнер кнопок справа)."""
     header = Gtk.Box(spacing=10)
     titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-    titles.append(label(title, ("sm-page-title",)))
-    sub = label(subtitle, ("sm-page-sub",), wrap=True)
+    titles.append(label(title, ("nx-page-title",)))
+    sub = label(subtitle, ("nx-page-sub",), wrap=True)
     titles.append(sub)
     header.append(titles)
     actions = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER)
@@ -330,14 +322,14 @@ def card(title: str, subtitle: str = "", icon: str = "", color: str = "",
          spacing: int = 14) -> tuple[Gtk.Box, Gtk.Box]:
     """Карточка с заголовком: (карточка, шапка — в её конец можно добавить кнопки)."""
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=spacing)
-    box.add_css_class("sm-card")
+    box.add_css_class("nx-card")
     head = Gtk.Box(spacing=12)
     if icon:
         head.append(icon_bubble(icon, color))
     ht = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, hexpand=True)
-    ht.append(label(title, ("sm-pane-title",)))
+    ht.append(label(title, ("nx-pane-title",)))
     if subtitle:
-        ht.append(label(subtitle, ("sm-dim", "caption"), wrap=True))
+        ht.append(label(subtitle, ("nx-dim", "caption"), wrap=True))
     head.append(ht)
     box.append(head)
     return box, head
@@ -356,13 +348,13 @@ def format_date(dt) -> str:
 def offline_hint(ctx: AppContext, text: str = "Подключитесь к консоли, чтобы выбрать папки") -> Gtk.Box:
     """Компактная заглушка «нет подключения» для карточек (StatusPage там не помещается)."""
     box = Gtk.Box(spacing=14)
-    box.add_css_class("sm-offline-hint")
+    box.add_css_class("nx-offline-hint")
     box.append(icon_bubble("network-offline-symbolic", "red"))
     t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, hexpand=True)
     t.append(label("Нет подключения к консоли", ("heading",)))
-    t.append(label(text, ("sm-dim", "caption"), wrap=True))
+    t.append(label(text, ("nx-dim", "caption"), wrap=True))
     box.append(t)
-    btn = button("Подключиться", "insert-link-symbolic", ("sm-primary",),
+    btn = button("Подключиться", "insert-link-symbolic", ("nx-primary",),
                  on_click=lambda _b: ctx.navigate("connect"))
     btn.set_valign(Gtk.Align.CENTER)
     box.append(btn)

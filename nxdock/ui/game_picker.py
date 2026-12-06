@@ -32,15 +32,15 @@ class GamePicker(Adw.Dialog):
         for side in ("top", "bottom", "start", "end"):
             getattr(box, f"set_margin_{side}")(18)
         if description:
-            box.append(label(description, ("sm-dim",), wrap=True))
+            box.append(label(description, ("nx-dim",), wrap=True))
         self.search = Gtk.SearchEntry(placeholder_text="Название игры или Title ID (16 символов)")
-        self.search.add_css_class("sm-search")
+        self.search.add_css_class("nx-search")
         self.search.connect("search-changed", lambda *_a: self._update())
         self.search.connect("activate", lambda *_a: self._activate_first())
         box.append(self.search)
 
         self.manual = Gtk.Button()
-        self.manual.add_css_class("sm-soft")
+        self.manual.add_css_class("nx-soft")
         self.manual.connect("clicked", lambda _b: self._pick(self.search.get_text().strip().upper()))
         self.manual.set_visible(False)
         box.append(self.manual)
@@ -76,10 +76,10 @@ class GamePicker(Adw.Dialog):
             inner = Gtk.Box(spacing=12)
             for side in ("top", "bottom", "start", "end"):
                 getattr(inner, f"set_margin_{side}")(8)
-            inner.append(GameCover(self.ctx, info.title_id, info.name, 44, 44, "sm-cover-round"))
+            inner.append(GameCover(self.ctx, info.title_id, info.name, 44, 44, "nx-cover-round"))
             t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
             t.append(label(info.name, ("heading",), ellipsize=True))
-            t.append(label(info.title_id, ("sm-game-id",)))
+            t.append(label(info.title_id, ("nx-game-id",)))
             inner.append(t)
             row.set_child(inner)
             self.list.append(row)

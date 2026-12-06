@@ -1,7 +1,7 @@
 """Смоук-тест интерфейса: запускает приложение, подключается к тестовому FTP,
 проходит по страницам и сохраняет скриншоты.
 
-    XDG_CONFIG_HOME=/tmp/x SM_SHOTS=/tmp/shots SM_PORT=2121 python3 tests/ui_smoke.py
+    XDG_CONFIG_HOME=/tmp/x NX_SHOTS=/tmp/shots NX_PORT=2121 python3 tests/ui_smoke.py
 """
 
 from __future__ import annotations
@@ -15,18 +15,18 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 os.environ.setdefault("NXDOCK_DEBUG", "1")
-SHOTS = Path(os.environ.get("SM_SHOTS", "/tmp/sm_shots"))
-PORT = int(os.environ.get("SM_PORT", "2121"))
-WIDTH = int(os.environ.get("SM_W", "1400"))
-HEIGHT = int(os.environ.get("SM_H", "900"))
+SHOTS = Path(os.environ.get("NX_SHOTS", "/tmp/nx_shots"))
+PORT = int(os.environ.get("NX_PORT", "2121"))
+WIDTH = int(os.environ.get("NX_W", "1400"))
+HEIGHT = int(os.environ.get("NX_H", "900"))
 
 # Готовим настройки до импорта приложения.
 cfg = Path(os.environ["XDG_CONFIG_HOME"]) / "nxdock"
 cfg.mkdir(parents=True, exist_ok=True)
 (cfg / "settings.json").write_text(json.dumps({
     "host": "127.0.0.1", "port": PORT, "auto_connect": True,
-    "local_dir": os.environ.get("SM_LOCAL", str(Path.home())),
-    "backup_dir": os.environ.get("SM_BACKUP", "/tmp/sm_backup"),
+    "local_dir": os.environ.get("NX_LOCAL", str(Path.home())),
+    "backup_dir": os.environ.get("NX_BACKUP", "/tmp/nx_backup"),
     "download_covers": True,
 }))
 
@@ -136,8 +136,8 @@ def s_saves_shot():
     # запускаем передачи для страницы передач
     from nxdock.core.transfers import Source
     sd = app.ctx.session.sd_root
-    app.ctx.transfers.download([Source(sd + "/big.bin", False)], "/tmp/sm_backup/dl")
-    app.ctx.transfers.download([Source(sd + "/atmosphere", True)], "/tmp/sm_backup/dl")
+    app.ctx.transfers.download([Source(sd + "/big.bin", False)], "/tmp/nx_backup/dl")
+    app.ctx.transfers.download([Source(sd + "/atmosphere", True)], "/tmp/nx_backup/dl")
     app.window.show_page("transfers")
 
 

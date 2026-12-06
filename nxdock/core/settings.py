@@ -8,7 +8,7 @@ import threading
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
-from .paths import CONFIG_DIR, default_backup_dir, legacy_backup_dir
+from .paths import CONFIG_DIR, default_backup_dir
 
 SETTINGS_FILE = CONFIG_DIR / "settings.json"
 
@@ -57,21 +57,7 @@ class Settings:
             s.port = int(s.port)
         except (TypeError, ValueError):
             s.port = 5000
-        s._migrate_backup_dir()
         return s
-
-    def _migrate_backup_dir(self) -> None:
-        """Бэкапы старой версии лежали в ~/Документы/SwitchManager — переносим в NX Dock."""
-        old, new = legacy_backup_dir(), default_backup_dir()
-        if Path(self.backup_dir).expanduser() != old:
-            return
-        if old.is_dir() and not new.exists():
-            try:
-                old.rename(new)
-            except OSError:
-                return  # остаёмся со старой папкой
-        if new.exists() or not old.exists():
-            self.backup_dir = str(new)
 
     _lock = threading.Lock()
 
