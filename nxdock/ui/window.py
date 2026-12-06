@@ -7,6 +7,7 @@ import logging
 from gi.repository import Adw, Gio, GLib, Gtk
 
 from .. import APP_ID, APP_NAME, VERSION
+from ..core.console import short_name
 from ..core.paths import DATA_DIR
 from ..core.ftp_client import MODE_INSTALL
 from ..core.session import STATE_LABELS, State
@@ -132,8 +133,8 @@ class MainWindow(Adw.ApplicationWindow):
             logo.set_pixel_size(40)
             brand.append(logo)
         bt = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
-        bt.append(label(APP_NAME, ("sm-brand-title",)))
-        self.brand_sub = label("SWITCH OLED", ("sm-brand-sub",))
+        bt.append(label(APP_NAME, ("nx-brand-title",)))
+        self.brand_sub = label("NINTENDO SWITCH", ("nx-brand-sub",))
         bt.append(self.brand_sub)
         brand.append(bt)
         box.append(brand)
@@ -272,8 +273,9 @@ class MainWindow(Adw.ApplicationWindow):
                                 State.RECONNECTING: "busy", State.WAITING: "busy"}.get(st, "offline"))
         self.status_title.set_text(STATE_LABELS[st])
         self.status_sub.set_text(self.ctx.session.address)
-        self.brand_sub.set_text("SWITCH OLED · USB" if self.ctx.session.is_usb
-                                else "SWITCH OLED · WI-FI")
+        model = short_name(self.ctx.settings.console_model)
+        self.brand_sub.set_text(f"{model} · USB" if self.ctx.session.is_usb
+                                else f"{model} · WI-FI")
 
         # Без подключения страницы сами показывают заглушку с кнопкой, баннер — только при обрыве.
         self.banner.set_revealed(st == State.RECONNECTING)
@@ -408,9 +410,17 @@ class MainWindow(Adw.ApplicationWindow):
             self.show_page(page)
         self.present()
 
-    def _show_prefs(self) -> None:
+    def _show_prefs(self, page: str = "") -> None:
         from .preferences import PreferencesDialog
-        PreferencesDialog(self.ctx).present(self)
+        dialog = PreferencesDialog(self.ctx)
+        if page:
+            dialog.set_visible_page_name(page)
+        dialog.present(self)
+
+    def sync_console(self) -> None:
+        """Модель или цвет консоли изменены в настройках."""
+        self.connect_page.sync_console()
+        self._sync_status()
 
     def _show_about(self) -> None:
         about = Adw.AboutDialog(

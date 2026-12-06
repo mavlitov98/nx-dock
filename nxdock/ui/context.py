@@ -41,6 +41,10 @@ class AppContext:
         info = self.titledb.get(tid)
         return info.name if info else None
 
+    def open_preferences(self, page: str = "") -> None:
+        if self.window is not None:
+            self.window._show_prefs(page)  # noqa: SLF001
+
     def navigate(self, page: str) -> None:
         if self.window is not None:
             self.window.show_page(page)

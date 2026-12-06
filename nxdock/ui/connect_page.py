@@ -10,6 +10,8 @@ from ..core.tasks import run_async
 from ..core.ftp_client import MODE_INSTALL
 from ..core.session import State
 from .context import AppContext
+from ..core.console import MODELS
+from .console_art import ConsoleArt
 from .widgets import button, clamp, icon_bubble, label, scrolled
 
 APP_ICON = DATA_DIR / "icons" / "io.github.nxdock.NXDock.svg"
@@ -45,8 +47,9 @@ class ConnectPage(Gtk.Box):
         hero.add_css_class("compact")
         text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, hexpand=True,
                        valign=Gtk.Align.CENTER)
-        text.append(label("NINTENDO SWITCH OLED", ("sm-brand-sub",)))
-        self.hero_title = label("Подключите консоль", ("sm-hero-title",), wrap=True)
+        self.hero_model = label("NINTENDO SWITCH", ("nx-brand-sub",))
+        text.append(self.hero_model)
+        self.hero_title = label("Подключите консоль", ("nx-hero-title",), wrap=True)
         text.append(self.hero_title)
         self.hero_sub = label("", ("nx-hero-sub",), wrap=True)
         text.append(self.hero_sub)
@@ -58,13 +61,34 @@ class ConnectPage(Gtk.Box):
         text.append(self.chip_root)
         hero.append(text)
 
+        # Справа — нарисованная консоль выбранной модели, иначе значок приложения.
+        # Нажатие открывает настройки, где выбираются модель и цвет.
+        self.hero_art = Gtk.Stack(valign=Gtk.Align.CENTER)
+        self.hero_art.set_tooltip_text("Выбрать модель и цвет консоли")
+        self.hero_art.set_cursor_from_name("pointer")
         if APP_ICON.exists():
-            art = Gtk.Image.new_from_file(str(APP_ICON))
-            art.set_pixel_size(112)
-            art.set_valign(Gtk.Align.CENTER)
-            self.hero_art = art
-            hero.append(art)
+            icon = Gtk.Image.new_from_file(str(APP_ICON))
+            icon.set_pixel_size(112)
+            self.hero_art.add_named(icon, "icon")
+        self.console_art = ConsoleArt(232, 104)
+        self.hero_art.add_named(self.console_art, "console")
+        click = Gtk.GestureClick()
+        click.connect("released", lambda *_a: self.ctx.open_preferences("console"))
+        self.hero_art.add_controller(click)
+        hero.append(self.hero_art)
+        self.sync_console()
         return hero
+
+    def sync_console(self) -> None:
+        s = self.ctx.settings
+        self.hero_model.set_text(MODELS.get(s.console_model, "").upper() if s.console_model
+                                 else "NINTENDO SWITCH")
+        if s.console_model:
+            self.console_art.set_console(s.console_model, s.joycon_left, s.joycon_right,
+                                         s.lite_color)
+            self.hero_art.set_visible_child_name("console")
+        elif self.hero_art.get_child_by_name("icon"):
+            self.hero_art.set_visible_child_name("icon")
 
     # ------------------------------------------------------------ форма
     def _build_form(self) -> Gtk.Widget:

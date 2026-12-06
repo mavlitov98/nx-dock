@@ -38,6 +38,11 @@ class Settings:
     # Не заменять настройки пользователя при обновлении Ultra NX (preserve.txt сборки).
     ultranx_keep_settings: bool = True
     show_system_mods: bool = False
+    # Модель и цвета консоли для рисунка на странице подключения (выбираются вручную).
+    console_model: str = ""  # "", switch, oled, lite
+    joycon_left: str = "neon-red"
+    joycon_right: str = "neon-blue"
+    lite_color: str = "turquoise"
     transport: str = "ftp"  # ftp — Wi-Fi (FTP-сервер DBI), usb — кабель (MTP-соединение DBI)
 
     # ---- загрузка / сохранение ----
