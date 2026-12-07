@@ -20,7 +20,8 @@
 - **Читы.** Каталог из [switch-cheats-db](https://github.com/HamletDuFromage/switch-cheats-db) с выбором версии игры, включение и выключение каждого чита, импорт `.txt`.
 - **Файлы.** Две панели (ПК и SD-карта), drag & drop.
 - **Сохранения.** DBI, JKSV и Checkpoint: бэкап и восстановление.
-- **Homebrew.** Иконки и версии приложений, обновление с GitHub с откатом.
+- **Homebrew.** Приложения и оверлеи на консоли: иконки, версии, обновление с GitHub с откатом.
+- **Магазин homebrew.** Каталог [fortheusers](https://github.com/fortheusers/hb-appstore), больше 500 приложений: поиск, категории, установка, обновление и удаление. Установленное видно и в HB App Store на консоли.
 - **Установка игр.** NSP, NSZ, XCI и XCZ, перетаскиванием файлов или папок.
 - **Резервные копии SD.** Инкрементальные: повторная копия скачивает только изменённые файлы.
 - **Место на SD.** Диаграмма по категориям и самые большие файлы.
@@ -34,7 +35,15 @@
     <td><img src="docs/screenshots/connect-usb.png" alt="Подключение по USB"></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/homebrew.png" alt="Homebrew"></td>
+    <td><img src="docs/screenshots/homebrew.png" alt="Homebrew на консоли"></td>
+    <td><img src="docs/screenshots/store.png" alt="Магазин homebrew"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/files.png" alt="Файлы"></td>
+    <td><img src="docs/screenshots/space.png" alt="Место на SD"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/backup.png" alt="Резервная копия SD"></td>
     <td><img src="docs/screenshots/ultranx.png" alt="Обновление Ultra NX"></td>
   </tr>
 </table>
@@ -78,6 +87,7 @@ cd nx-dock
 - [DBI](https://github.com/rashevskyv/dbi) — FTP- и MTP-сервер на консоли.
 - [blawar/titledb](https://github.com/blawar/titledb) — названия и обложки игр.
 - [switch-cheats-db](https://github.com/HamletDuFromage/switch-cheats-db) — база читов (зеркало GBAtemp).
+- [fortheusers](https://github.com/fortheusers/hb-appstore) — каталог магазина homebrew.
 
 ## Лицензия
 
