@@ -278,8 +278,9 @@ class HomebrewPage(Gtk.Box):
         store_tab = self.views.get_visible_child_name() == "store"
         self.refresh_btn.set_tooltip_text("Обновить каталог магазина" if store_tab
                                           else "Обновить список и проверить обновления")
-        # Счётчик приложений на консоли к магазину не относится.
-        self.subtitle.set_visible(not store_tab)
+        # Счётчик приложений на консоли к магазину не относится. Прячем прозрачностью,
+        # а не скрытием: место остаётся, и вкладки не прыгают при переключении.
+        self.subtitle.set_opacity(0 if store_tab else 1)
         if store_tab:
             self.store.on_shown()
 

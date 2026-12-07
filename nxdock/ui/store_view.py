@@ -444,18 +444,29 @@ class StoreDialog(Adw.Dialog):
         box.set_margin_top(4)
 
         # Снимок экрана, если он есть в каталоге; иначе — картинка пакета (или заглушка).
+        # Высота — по ширине окна в пропорции картинки: ничего не обрезается и не тянется.
         if pkg.screens > 0:
-            shot = Gtk.Picture(content_fit=Gtk.ContentFit.COVER, can_shrink=True)
-            shot.set_size_request(-1, 300)
-            shot.add_css_class("nx-store-shot")
-            shot.set_overflow(Gtk.Overflow.HIDDEN)
+            pic = Gtk.Picture(content_fit=Gtk.ContentFit.CONTAIN, can_shrink=True)
             icon = store.image_path(pkg, "icon")
             if icon.exists():
-                _set_image(shot, icon)
+                _set_image(pic, icon)
             store.fetch_image(pkg, "screen",
-                              lambda p: p and GLib.idle_add(_set_image, shot, p))
+                              lambda p: p and GLib.idle_add(_set_image, pic, p))
+            shot = _Aspect(pic, 9 / 16, 640)  # пока картинка грузится — как экран Switch
+            shot.add_css_class("nx-store-shot")
+
+            def follow_image(picture: Gtk.Picture, _p, frame: _Aspect = shot) -> None:
+                # «Снимки» в каталоге бывают любых пропорций (и широкие баннеры):
+                # рамка подстраивается под картинку, слишком высокую ограничиваем.
+                paint = picture.get_paintable()
+                if paint and paint.get_intrinsic_width() > 0:
+                    ratio = paint.get_intrinsic_height() / paint.get_intrinsic_width()
+                    frame.ratio = min(ratio, 3 / 4)
+                    frame.queue_resize()
+
+            pic.connect("notify::paintable", follow_image)
         else:
-            shot = _banner(pkg, -1, 220, "nx-store-shot")
+            shot = _banner(pkg, 640, 0, "nx-store-shot")
         box.append(shot)
 
         head = Gtk.Box(spacing=16)

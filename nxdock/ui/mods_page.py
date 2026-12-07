@@ -14,10 +14,26 @@ from .context import AppContext
 from .file_pane import RemotePane
 from .cheats_view import CheatsView
 from .mod_actions import ModActions
-from .widgets import (TAG_COLORS, GameCover, button, choose_files, choose_folder,
+from .widgets import (TAG_COLORS, Clip, GameCover, button, choose_files, choose_folder,
                       disconnected_status, label, open_local_folder, tag)
 
 CARD_W = 184
+
+
+class _HeightStrut(Clip):
+    """Невидимая распорка нулевой ширины высотой со свой виджет."""
+
+    def __init__(self, child: Gtk.Widget):
+        super().__init__(child)
+        child.set_opacity(0)
+        self.set_can_target(False)
+        self.set_can_focus(False)
+        self.set_focusable(False)
+
+    def do_measure(self, orientation, for_size):
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            return 0, 0, -1, -1
+        return self.child.measure(orientation, -1)
 
 
 class GameCard(Gtk.FlowBoxChild):
@@ -66,6 +82,10 @@ class GameCard(Gtk.FlowBoxChild):
 
             sw.connect("state-set", on_state)
             bottom.append(sw)
+        else:
+            # Строка той же высоты, что с переключателем: при показе системных модулей
+            # (у них переключатель) высота карточек не прыгает.
+            bottom.append(_HeightStrut(Gtk.Switch(valign=Gtk.Align.CENTER)))
         info.append(bottom)
         card.append(info)
         self.set_child(card)
