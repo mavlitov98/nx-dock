@@ -792,3 +792,10 @@ button.nx-compact image {
   font-weight: 800;
   color: white;
 }
+
+/* ---------------- магазин homebrew ---------------- */
+
+.nx-store-shot {
+  border-radius: 16px;
+  background-color: alpha(white, 0.04);
+}

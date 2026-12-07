@@ -16,6 +16,7 @@ from ..core.paths import CACHE_DIR, human_size
 from ..core.tasks import run_async
 from ..core.transfers import Direction, FileOp, JobStatus, Source, TransferJob
 from .context import AppContext
+from .store_view import StoreView
 from .widgets import (alert, button, card, confirm, disconnected_status, icon_bubble,
                       label, page_head)
 
@@ -147,7 +148,7 @@ class HomebrewPage(Gtk.Box):
         # Без неё обновления проверяются сами при открытии (ответы кэшируются).
         self.refresh_btn = button(icon="view-refresh-symbolic", css=("flat", "circular"),
                                   tooltip="Обновить список и проверить обновления",
-                                  on_click=lambda _b: self._refresh_all())
+                                  on_click=lambda _b: self._refresh_current())
         actions.append(self.refresh_btn)
         self._force_check = False
         root.append(header)
@@ -195,7 +196,19 @@ class HomebrewPage(Gtk.Box):
                              "текущая версия сохраняется на ПК — её можно вернуть из меню «⋯».",
                              ("nx-dim", "caption"), wrap=True))
         self.stack.add_named(content, "list")
-        root.append(self.stack)
+
+        # Вкладки: установленное на консоли и магазин (каталог доступен и без подключения).
+        self.store = StoreView(ctx, self._installed_binaries, self.reload)
+        self.views = Adw.ViewStack(vhomogeneous=False)
+        self.views.add_titled_with_icon(self.stack, "installed", "На консоли",
+                                        "drive-removable-media-symbolic")
+        self.views.add_titled_with_icon(self.store, "store", "Магазин",
+                                        "system-software-install-symbolic")
+        self.views.connect("notify::visible-child-name", lambda *_a: self._on_tab())
+        switcher = Adw.InlineViewSwitcher(stack=self.views, halign=Gtk.Align.START)
+        switcher.add_css_class("round")
+        root.append(switcher)
+        root.append(self.views)
         sw = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
         sw.set_child(root)
         self.append(sw)
@@ -260,9 +273,37 @@ class HomebrewPage(Gtk.Box):
         sync()
         return count
 
+    # ------------------------------------------------------------ вкладки
+    def _on_tab(self) -> None:
+        store_tab = self.views.get_visible_child_name() == "store"
+        self.refresh_btn.set_tooltip_text("Обновить каталог магазина" if store_tab
+                                          else "Обновить список и проверить обновления")
+        # Счётчик приложений на консоли к магазину не относится.
+        self.subtitle.set_visible(not store_tab)
+        if store_tab:
+            self.store.on_shown()
+
+    def _refresh_current(self) -> None:
+        if self.views.get_visible_child_name() == "store":
+            self.store.load(force=True)
+            self.store.refresh_installed()
+        else:
+            self._refresh_all()
+
+    def _installed_binaries(self) -> dict[str, str]:
+        """Установленные .nro: путь от корня SD (в нижнем регистре) → версия из файла."""
+        root = self.ctx.session.sd_root.rstrip("/")
+        out = {}
+        for path, row in self.rows.items():
+            rel = path[len(root):] if root and path.startswith(root + "/") else path
+            out[rel.lstrip("/").lower()] = row.app.info.version or ""
+        return out
+
     # ------------------------------------------------------------ список
     def on_shown(self) -> None:
         self._on_state()
+        if self.views.get_visible_child_name() == "store":
+            self.store.on_shown()
 
     def _on_state(self) -> None:
         if not self.ctx.session.sd_ready:
@@ -311,6 +352,7 @@ class HomebrewPage(Gtk.Box):
         self.apps_count.set_text(str(n_apps))
         self.ovl_count.set_text(str(len(apps) - n_apps))
         self.stack.set_visible_child_name("list" if apps else "empty")
+        self.store.refresh_installed()  # новые файлы на консоли — новые отметки в магазине
         self._load_meta([a for a in apps if not a.info.name and not a.info.version])
 
     def _load_meta(self, apps: list[HomebrewApp]) -> None:
@@ -343,6 +385,7 @@ class HomebrewPage(Gtk.Box):
         row = self.rows.get(app.path)
         if row is not None and row.app is app:
             row.refresh()
+            self.store.app_meta_changed()
         return False
 
     # ------------------------------------------------------------ обновления
