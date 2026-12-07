@@ -6,6 +6,7 @@ from typing import Callable
 
 from gi.repository import Adw, Gtk
 
+from ..core.paths import plural
 from ..core.titledb import TitleInfo, is_title_id
 from .context import AppContext
 from .widgets import GameCover, label
@@ -53,7 +54,7 @@ class GamePicker(Adw.Dialog):
         box.append(sw)
 
         self.hint = Adw.StatusPage(icon_name="edit-find-symbolic", title="Найдите игру",
-                                   description=f"В локальной базе {len(ctx.titledb)} игр")
+                                   description=f"В локальной базе {plural(len(ctx.titledb), 'игра', 'игры', 'игр')}")
         self.hint.add_css_class("compact")
         box.append(self.hint)
         tv.set_content(box)

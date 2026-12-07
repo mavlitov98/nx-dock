@@ -16,7 +16,7 @@ from ..core.paths import CACHE_DIR, human_size
 from ..core.tasks import run_async
 from ..core.transfers import Direction, FileOp, JobStatus, Source, TransferJob
 from .context import AppContext
-from .widgets import (alert, button, card, clamp, confirm, disconnected_status, icon_bubble,
+from .widgets import (alert, button, card, confirm, disconnected_status, icon_bubble,
                       label, page_head)
 
 ICON_SIZE = 48
@@ -44,7 +44,7 @@ class AppRow(Adw.ActionRow):
         self.status.set_visible(False)
         self.add_suffix(self.status)
         self.update_btn = button("Обновить", "software-update-available-symbolic",
-                                 ("suggested-action", "pill"),
+                                 ("suggested-action", "nx-compact"),
                                  on_click=lambda _b: page.update_app(self))
         self.update_btn.set_valign(Gtk.Align.CENTER)
         self.update_btn.set_visible(False)
@@ -78,17 +78,21 @@ class AppRow(Adw.ActionRow):
         if a.info.icon and Path(a.info.icon).exists():
             try:
                 tex = Gdk.Texture.new_from_filename(a.info.icon)
-                pic = Gtk.Picture(paintable=tex, content_fit=Gtk.ContentFit.COVER,
-                                  can_shrink=True)
-                pic.set_size_request(ICON_SIZE, ICON_SIZE)
+                # Image, а не Picture: Picture растягивается до размера картинки
+                # (иконки оверлеев бывают крупнее) и раздувает строку.
+                pic = Gtk.Image.new_from_paintable(tex)
+                pic.set_pixel_size(ICON_SIZE)
+                pic.set_overflow(Gtk.Overflow.HIDDEN)
                 pic.add_css_class("nx-app-icon")
                 self.icon_slot.append(pic)
             except GLib.Error:
                 pass
         if self.icon_slot.get_first_child() is None:
-            self.icon_slot.append(icon_bubble("application-x-executable-symbolic"
-                                              if a.kind == "app" else "view-grid-symbolic",
-                                              "" if a.kind == "app" else "yellow", 22))
+            bubble = icon_bubble("application-x-executable-symbolic"
+                                 if a.kind == "app" else "view-grid-symbolic",
+                                 "" if a.kind == "app" else "yellow", 22)
+            bubble.set_size_request(ICON_SIZE, ICON_SIZE)  # вровень с иконками приложений
+            self.icon_slot.append(bubble)
 
         menu = Gio.Menu()
         key = self.key
@@ -125,15 +129,17 @@ class AppRow(Adw.ActionRow):
 
 class HomebrewPage(Gtk.Box):
     def __init__(self, ctx: AppContext):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        super().__init__(orientation=Gtk.Orientation.VERTICAL)
         self.ctx = ctx
         self.rows: dict[str, AppRow] = {}
         self.by_key: dict[str, AppRow] = {}
         self._loading = False
         self._loaded_for: str | None = None
         self._meta_cancel: threading.Event | None = None
-        for side in ("top", "start", "end"):
-            getattr(self, f"set_margin_{side}")(24)
+        # Шапка и список в одной колонке: на широком окне они стоят на одной линии.
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        for side in ("top", "bottom", "start", "end"):
+            getattr(root, f"set_margin_{side}")(24)
 
         header, self.subtitle, actions = page_head(
             "Homebrew", "Приложения из папки switch и оверлеи Ultrahand")
@@ -144,7 +150,7 @@ class HomebrewPage(Gtk.Box):
                                   on_click=lambda _b: self._refresh_all())
         actions.append(self.refresh_btn)
         self._force_check = False
-        self.append(header)
+        root.append(header)
 
         group = Gio.SimpleActionGroup()
         for name, cb in (("download", self._download), ("reveal", self._reveal),
@@ -156,7 +162,8 @@ class HomebrewPage(Gtk.Box):
             group.add_action(a)
         self.insert_action_group("hb", group)
 
-        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, vexpand=True)
+        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, vexpand=True,
+                               vhomogeneous=False)
         self.stack.add_named(disconnected_status(ctx), "offline")
         loading = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
                           valign=Gtk.Align.CENTER, halign=Gtk.Align.CENTER)
@@ -172,29 +179,86 @@ class HomebrewPage(Gtk.Box):
         self.stack.add_named(empty, "empty")
 
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
-        content.set_margin_bottom(24)
-        self.apps_card, _h = card("Приложения", "Запускаются из Homebrew Menu",
+        self.apps_card, apps_head = card("Приложения", "Запускаются из Homebrew Menu",
                                   "application-x-executable-symbolic")
         self.apps_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         self.apps_list.add_css_class("boxed-list")
-        self.apps_card.append(self.apps_list)
+        self.apps_count = self._collapsible(self.apps_card, apps_head, self.apps_list, "app")
         content.append(self.apps_card)
-        self.ovl_card, _h = card("Оверлеи", "Открываются поверх игр (L + ↓ + R3)",
+        self.ovl_card, ovl_head = card("Оверлеи", "Открываются поверх игр (L + ↓ + R3)",
                                  "view-grid-symbolic", "yellow")
         self.ovl_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         self.ovl_list.add_css_class("boxed-list")
-        self.ovl_card.append(self.ovl_list)
+        self.ovl_count = self._collapsible(self.ovl_card, ovl_head, self.ovl_list, "overlay")
         content.append(self.ovl_card)
         content.append(label("Обновления берутся из официальных релизов на GitHub. Перед заменой "
                              "текущая версия сохраняется на ПК — её можно вернуть из меню «⋯».",
                              ("nx-dim", "caption"), wrap=True))
+        self.stack.add_named(content, "list")
+        root.append(self.stack)
         sw = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
-        sw.set_child(clamp(content, 1000))
-        self.stack.add_named(sw, "list")
-        self.append(self.stack)
+        sw.set_child(root)
+        self.append(sw)
 
         ctx.session.connect("state-changed", lambda *_a: self._on_state())
         self._on_state()
+
+    def _collapsible(self, card_box: Gtk.Box, head: Gtk.Box, body: Gtk.Widget,
+                     key: str) -> Gtk.Label:
+        """Раздел сворачивается щелчком по шапке или стрелкой; состояние запоминается.
+
+        Возвращает метку с числом элементов: она видна и у свёрнутого раздела.
+        """
+        collapsed = key in self.ctx.settings.homebrew_collapsed
+        # Отступ — у содержимого, а не у карточки: у свёрнутой не остаётся пустой полосы.
+        card_box.set_spacing(0)
+        body.set_margin_top(14)
+        revealer = Gtk.Revealer(child=body, reveal_child=not collapsed,
+                                transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN,
+                                transition_duration=220)
+        card_box.append(revealer)
+
+        count = label("", ("nx-chip",))
+        count.set_valign(Gtk.Align.CENTER)
+        head.append(count)
+        arrow = Gtk.Button(icon_name="pan-down-symbolic", valign=Gtk.Align.CENTER)
+        arrow.add_css_class("flat")
+        arrow.add_css_class("circular")
+        arrow.add_css_class("nx-collapse-arrow")
+        head.append(arrow)
+
+        def sync() -> None:
+            shown = revealer.get_reveal_child()
+            arrow.set_tooltip_text("Свернуть" if shown else "Развернуть")
+            if shown:
+                arrow.remove_css_class("collapsed")
+            else:
+                arrow.add_css_class("collapsed")
+
+        def toggle(*_a) -> None:
+            revealer.set_reveal_child(not revealer.get_reveal_child())
+            hidden = set(self.ctx.settings.homebrew_collapsed)
+            if revealer.get_reveal_child():
+                hidden.discard(key)
+            else:
+                hidden.add(key)
+            self.ctx.settings.homebrew_collapsed = sorted(hidden)
+            self.ctx.settings.save()
+            sync()
+
+        arrow.connect("clicked", toggle)
+        def on_head_click(_g, _n, x, y) -> None:
+            picked = head.pick(x, y, Gtk.PickFlags.DEFAULT)
+            if picked is not None and (picked is arrow or picked.is_ancestor(arrow)):
+                return  # по стрелке — её собственный обработчик
+            toggle()
+
+        click = Gtk.GestureClick()
+        click.connect("released", on_head_click)
+        head.add_controller(click)
+        head.set_cursor_from_name("pointer")
+        sync()
+        return count
 
     # ------------------------------------------------------------ список
     def on_shown(self) -> None:
@@ -244,6 +308,8 @@ class HomebrewPage(Gtk.Box):
         self.apps_card.set_visible(n_apps > 0)
         self.ovl_card.set_visible(len(apps) > n_apps)
         self.subtitle.set_text(f"Приложений: {n_apps} · оверлеев: {len(apps) - n_apps}")
+        self.apps_count.set_text(str(n_apps))
+        self.ovl_count.set_text(str(len(apps) - n_apps))
         self.stack.set_visible_child_name("list" if apps else "empty")
         self._load_meta([a for a in apps if not a.info.name and not a.info.version])
 

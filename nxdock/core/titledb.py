@@ -41,6 +41,11 @@ class TitleInfo:
     publisher: str = ""
 
 
+def _name_key(name: str) -> str:
+    """Название для сравнения: только буквы и цифры в нижнем регистре."""
+    return "".join(ch for ch in name.lower() if ch.isalnum())
+
+
 def is_title_id(text: str) -> bool:
     return bool(TITLE_ID_RE.match(text or ""))
 
@@ -63,6 +68,8 @@ def base_title_id(tid: str) -> str:
 class TitleDB:
     def __init__(self) -> None:
         self._titles: dict[str, TitleInfo] = {}
+        self._by_name: dict[str, TitleInfo] | None = None
+        self._by_name_src: dict[str, TitleInfo] | None = None  # из какой базы построен индекс
         self._lock = threading.Lock()
         self.source = "—"
         self.load()
@@ -102,6 +109,20 @@ class TitleDB:
         if info:
             return info.name
         return default if default is not None else tid
+
+    def find_by_name(self, name: str) -> TitleInfo | None:
+        """Игра по точному названию без учёта регистра и знаков: «Batman Arkham Asylum»
+        найдёт «Batman: Arkham Asylum». Нужна, когда в имени папки нет Title ID."""
+        key = _name_key(name)
+        if not key:
+            return None
+        titles = self._titles
+        if self._by_name is None or self._by_name_src is not titles:
+            index: dict[str, TitleInfo] = {}
+            for info in titles.values():
+                index.setdefault(_name_key(info.name), info)
+            self._by_name, self._by_name_src = index, titles
+        return self._by_name.get(key)
 
     def search(self, query: str, limit: int = 50) -> list[TitleInfo]:
         q = query.strip().lower()

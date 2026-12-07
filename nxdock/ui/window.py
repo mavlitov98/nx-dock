@@ -8,7 +8,7 @@ from gi.repository import Adw, Gio, GLib, Gtk
 
 from .. import APP_ID, APP_NAME, VERSION
 from ..core.console import short_name
-from ..core.paths import DATA_DIR
+from ..core.paths import DATA_DIR, plural
 from ..core.ftp_client import MODE_INSTALL
 from ..core.session import STATE_LABELS, State
 from ..core.transfers import JobStatus
@@ -23,9 +23,14 @@ from .ultranx_page import UltraNXPage
 from .mods_page import ModsPage
 from .saves_page import SavesPage
 from .transfers_page import TransfersPage
-from .widgets import label
+from .widgets import Clip, label
 
 APP_ICON = DATA_DIR / "icons" / "io.github.nxdock.NXDock.svg"
+
+# Ширина боковой панели: обычная (доля окна в этих пределах) и свёрнутая до значков.
+SIDEBAR_MIN, SIDEBAR_MAX, SIDEBAR_FRACTION = 250, 280, 0.2
+SIDEBAR_RAIL = 72
+SIDEBAR_ANIM_MS = 260
 
 # (ключ, название, иконка, группа в боковой панели)
 log = logging.getLogger(__name__)
@@ -54,16 +59,28 @@ class _NavRow(Gtk.ListBoxRow):
         super().__init__()
         self.key = key
         self.group = group
-        box = Gtk.Box(spacing=12)
-        img = Gtk.Image.new_from_icon_name(icon)
-        box.append(img)
+        self.title = title
+        box = Gtk.Box()
+        # Значок с точкой-счётчиком: в свёрнутой панели число не помещается.
+        icon_wrap = Gtk.Overlay()
+        icon_wrap.set_child(Gtk.Image.new_from_icon_name(icon))
+        self.dot = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.START)
+        self.dot.add_css_class("nx-badge-dot")
+        self.dot.set_visible(False)
+        icon_wrap.add_overlay(self.dot)
+        box.append(icon_wrap)
+        # Подпись и счётчик обрезаются краем свёрнутой панели, значок остаётся на месте.
+        text = Gtk.Box(spacing=12, hexpand=True)
+        text.add_css_class("nx-side-text")
+        text.set_margin_start(12)
         lbl = label(title, ("nx-nav-label",))
         lbl.set_hexpand(True)
-        box.append(lbl)
+        text.append(lbl)
         self.badge = Gtk.Label()
         self.badge.add_css_class("nx-badge")
         self.badge.set_visible(False)
-        box.append(self.badge)
+        text.append(self.badge)
+        box.append(Clip(text))
         self.set_child(box)
 
 
@@ -76,8 +93,11 @@ class MainWindow(Adw.ApplicationWindow):
         self.set_size_request(640, 520)
 
         self.toasts = Adw.ToastOverlay()
-        self.split = Adw.OverlaySplitView(sidebar_width_fraction=0.2, min_sidebar_width=250,
-                                          max_sidebar_width=280)
+        self.split = Adw.OverlaySplitView(sidebar_width_fraction=SIDEBAR_FRACTION,
+                                          min_sidebar_width=SIDEBAR_MIN,
+                                          max_sidebar_width=SIDEBAR_MAX)
+        self._rail = False
+        self._rail_anim: Adw.TimedAnimation | None = None
         self.split.set_sidebar(self._build_sidebar())
         self.split.set_content(self._build_content())
         self.toasts.set_child(self.split)
@@ -103,6 +123,8 @@ class MainWindow(Adw.ApplicationWindow):
         GLib.timeout_add_seconds(2, self._ensure_titledb)
         self._sync_status()
         self._sync_transfers()
+        if ctx.settings.sidebar_rail:
+            self._set_rail(True, animate=False)
         self.show_page("connect")
         self.connect("close-request", self._on_close)
 
@@ -126,17 +148,20 @@ class MainWindow(Adw.ApplicationWindow):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         box.add_css_class("nx-sidebar")
 
-        brand = Gtk.Box(spacing=12)
+        self.sidebar = box
+        brand = Gtk.Box()
         brand.add_css_class("nx-brand")
         if APP_ICON.exists():
             logo = Gtk.Image.new_from_file(str(APP_ICON))
             logo.set_pixel_size(40)
             brand.append(logo)
         bt = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        bt.add_css_class("nx-side-text")
+        bt.set_margin_start(12)
         bt.append(label(APP_NAME, ("nx-brand-title",)))
         self.brand_sub = label("NINTENDO SWITCH", ("nx-brand-sub",))
         bt.append(self.brand_sub)
-        brand.append(bt)
+        brand.append(Clip(bt))
         box.append(brand)
 
         self.nav = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, valign=Gtk.Align.START)
@@ -147,7 +172,7 @@ class MainWindow(Adw.ApplicationWindow):
             if group and group not in self.group_rows:
                 grow = Gtk.ListBoxRow(selectable=False, activatable=False, focusable=False)
                 grow.add_css_class("nx-nav-group-row")
-                grow.set_child(label(group.upper(), ("nx-nav-group",)))
+                grow.set_child(Clip(label(group.upper(), ("nx-nav-group", "nx-side-text"))))
                 self.group_rows[group] = grow
                 self.nav.append(grow)
             row = _NavRow(key, title, icon, group)
@@ -172,17 +197,20 @@ class MainWindow(Adw.ApplicationWindow):
         box.append(self.mini)
 
         # Карточка статуса
-        status = Gtk.Box(spacing=12)
+        status = Gtk.Box()
         status.add_css_class("nx-status-card")
         self.dot = Gtk.Box(valign=Gtk.Align.CENTER)
         self.dot.add_css_class("nx-dot")
         status.append(self.dot)
         st = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+        st.add_css_class("nx-side-text")
+        st.set_margin_start(12)
         self.status_title = label("", ("nx-status-title",), ellipsize=True)
         self.status_sub = label("", ("nx-status-sub",), ellipsize=True)
         st.append(self.status_title)
         st.append(self.status_sub)
-        status.append(st)
+        status.append(Clip(st))
+        self.status_card = status
         box.append(status)
         return box
 
@@ -190,11 +218,9 @@ class MainWindow(Adw.ApplicationWindow):
     def _build_content(self) -> Gtk.Widget:
         tv = Adw.ToolbarView()
         header = Adw.HeaderBar()
-        self.sidebar_btn = Gtk.ToggleButton(icon_name="sidebar-show-symbolic",
-                                            tooltip_text="Боковая панель")
-        self.split.bind_property("show-sidebar", self.sidebar_btn, "active",
-                                 GObject_BIDIRECTIONAL())
-        self.sidebar_btn.set_visible(False)
+        # Широкое окно — свернуть панель до значков; узкое — показать её поверх страницы.
+        self.sidebar_btn = Gtk.Button(icon_name="sidebar-show-symbolic",
+                                      action_name="win.toggle-sidebar")
         header.pack_start(self.sidebar_btn)
         # Название страницы крупно показано на самой странице — в заголовке окна не повторяем.
         self.title_widget = Adw.WindowTitle(title="", subtitle="")
@@ -237,11 +263,89 @@ class MainWindow(Adw.ApplicationWindow):
         bp = self.get_current_breakpoint()
         narrow = bp is not None
         small = bp is self._bp_small
+        if small:
+            # Поверх страницы панель всегда полная: свёрнутая там не нужна.
+            self._apply_rail_width(None)
+            self._set_rail_class(False)
         self.split.set_collapsed(small)
-        self.sidebar_btn.set_visible(small)
         self.split.set_show_sidebar(not small)
+        if not small and self.ctx.settings.sidebar_rail:
+            self._set_rail(True, animate=False)
+        self._sync_sidebar_btn()
         self.files_page.apply_narrow(narrow)
         self.connect_page.apply_narrow(narrow)
+
+    # ================================================================ свёрнутая панель
+    def _toggle_sidebar(self) -> None:
+        if self.split.get_collapsed():
+            self.split.set_show_sidebar(not self.split.get_show_sidebar())
+            return
+        rail = not self._rail
+        self.ctx.settings.sidebar_rail = rail
+        self.ctx.settings.save()
+        self._set_rail(rail)
+
+    def _full_width(self) -> float:
+        width = self.split.get_width() or self.get_width()
+        return min(max(width * SIDEBAR_FRACTION, SIDEBAR_MIN), SIDEBAR_MAX)
+
+    def _apply_rail_width(self, width: float | None) -> None:
+        """Зафиксировать ширину панели; None — вернуть обычную (доля окна)."""
+        if width is None:
+            self.split.set_min_sidebar_width(SIDEBAR_MIN)
+            self.split.set_max_sidebar_width(SIDEBAR_MAX)
+        else:
+            self.split.set_min_sidebar_width(width)
+            self.split.set_max_sidebar_width(width)
+
+    def _set_rail_class(self, rail: bool) -> None:
+        if rail:
+            self.sidebar.add_css_class("rail")
+        else:
+            self.sidebar.remove_css_class("rail")
+        for row in self.nav_rows.values():
+            row.set_tooltip_text(row.title if rail else None)
+        self._sync_status_tooltip()
+
+    def _sync_status_tooltip(self) -> None:
+        text = f"{self.status_title.get_text()}\n{self.status_sub.get_text()}".strip()
+        self.status_card.set_tooltip_text(text if self._rail else None)
+
+    def _set_rail(self, rail: bool, animate: bool = True) -> None:
+        if self._rail_anim is not None:
+            self._rail_anim.skip()
+            self._rail_anim = None
+        self._rail = rail
+        # Подписи гаснут сразу при сворачивании и проявляются сразу при разворачивании.
+        self._set_rail_class(rail)
+        self._sync_sidebar_btn()
+        self._sync_transfers()
+        fixed = self.split.get_min_sidebar_width() == self.split.get_max_sidebar_width()
+        start = self.split.get_min_sidebar_width() if fixed else self._full_width()
+        end = SIDEBAR_RAIL if rail else self._full_width()
+        if not animate or not self.get_mapped():
+            self._apply_rail_width(SIDEBAR_RAIL if rail else None)
+            return
+        target = Adw.CallbackAnimationTarget.new(self._apply_rail_width)
+        anim = Adw.TimedAnimation.new(self.split, start, end, SIDEBAR_ANIM_MS, target)
+        anim.set_easing(Adw.Easing.EASE_OUT_CUBIC)
+
+        def done(_a) -> None:
+            if self._rail_anim is anim:
+                self._rail_anim = None
+            if not self._rail:
+                self._apply_rail_width(None)  # снова доля ширины окна
+
+        anim.connect("done", done)
+        self._rail_anim = anim
+        anim.play()
+
+    def _sync_sidebar_btn(self) -> None:
+        if self.split.get_collapsed():
+            self.sidebar_btn.set_tooltip_text("Показать панель (F9)")
+        else:
+            self.sidebar_btn.set_tooltip_text("Развернуть панель (F9)" if self._rail
+                                              else "Свернуть панель (F9)")
 
     # ================================================================ навигация
     def show_page(self, key: str) -> None:
@@ -273,6 +377,7 @@ class MainWindow(Adw.ApplicationWindow):
                                 State.RECONNECTING: "busy", State.WAITING: "busy"}.get(st, "offline"))
         self.status_title.set_text(STATE_LABELS[st])
         self.status_sub.set_text(self.ctx.session.address)
+        self._sync_status_tooltip()
         model = short_name(self.ctx.settings.console_model)
         self.brand_sub.set_text(f"{model} · USB" if self.ctx.session.is_usb
                                 else f"{model} · WI-FI")
@@ -310,9 +415,11 @@ class MainWindow(Adw.ApplicationWindow):
         # Счётчик — на видимом разделе передач (в режиме установки это «Установка игр»).
         target = "transfers" if self.nav_rows["transfers"].get_visible() else "install"
         for key in ("transfers", "install"):
-            badge = self.nav_rows[key].badge
-            badge.set_visible(bool(active) and key == target)
-            badge.set_text(str(len(active)))
+            row = self.nav_rows[key]
+            shown = bool(active) and key == target
+            row.badge.set_visible(shown)
+            row.badge.set_text(str(len(active)))
+            row.dot.set_visible(shown and self._rail)
         if active:
             if not getattr(self, "_mini_timer", 0):
                 self._mini_timer = GLib.timeout_add(300, self._tick_mini)
@@ -329,7 +436,8 @@ class MainWindow(Adw.ApplicationWindow):
         total = sum(j.total_bytes for j in active)
         done = sum(j.done_bytes for j in active)
         running = next((j for j in active if j.status == JobStatus.RUNNING), active[0])
-        self.mini.set_visible(self.stack.get_visible_child_name() not in ("transfers", "install"))
+        self.mini.set_visible(not self._rail and
+                              self.stack.get_visible_child_name() not in ("transfers", "install"))
         self.mini_bar.set_fraction(done / total if total else 0)
         self.mini_label.set_text(f"{running.title} · {int(running.fraction * 100)}%")
         return GLib.SOURCE_CONTINUE
@@ -359,7 +467,7 @@ class MainWindow(Adw.ApplicationWindow):
                    notif_id="titledb")
 
         def done(count: int) -> None:
-            self.toast(f"База игр загружена: {count} игр", notif_id="titledb")
+            self.toast(f"База игр загружена: {plural(count, 'игра', 'игры', 'игр')}", notif_id="titledb")
             self.on_titledb_changed()
 
         def fail(exc: BaseException) -> None:
@@ -397,13 +505,15 @@ class MainWindow(Adw.ApplicationWindow):
             show = Gio.SimpleAction.new("show-page", GLib.VariantType.new("s"))
             show.connect("activate", lambda _a, v: self._from_notification(v.get_string()))
             app.add_action(show)
-        for name, cb in (("preferences", self._show_prefs), ("about", self._show_about)):
+        for name, cb in (("preferences", self._show_prefs), ("about", self._show_about),
+                         ("toggle-sidebar", self._toggle_sidebar)):
             a = Gio.SimpleAction.new(name, None)
             a.connect("activate", lambda *_a, cb=cb: cb())
             self.add_action(a)
         app = self.get_application()
         if app is not None:
             app.set_accels_for_action("win.preferences", ["<Control>comma"])
+            app.set_accels_for_action("win.toggle-sidebar", ["F9"])
 
     def _from_notification(self, page: str) -> None:
         if page and page in self.nav_rows and self.nav_rows[page].get_visible():
@@ -456,7 +566,3 @@ class MainWindow(Adw.ApplicationWindow):
                 "Закрыть", quit_anyway)
         return True
 
-
-def GObject_BIDIRECTIONAL():
-    from gi.repository import GObject
-    return GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE

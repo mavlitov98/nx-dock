@@ -99,7 +99,7 @@ class ModsPage(Gtk.Box):
         header = Gtk.Box(spacing=12)
         titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
         titles.append(label("Моды и читы", ("nx-page-title",)))
-        self.subtitle = label("atmosphere/contents", ("nx-page-sub",), wrap=True)
+        self.subtitle = label("", ("nx-page-sub",), wrap=True)
         titles.append(self.subtitle)
         header.append(titles)
 

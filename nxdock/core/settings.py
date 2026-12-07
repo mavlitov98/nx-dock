@@ -38,6 +38,10 @@ class Settings:
     # Не заменять настройки пользователя при обновлении Ultra NX (preserve.txt сборки).
     ultranx_keep_settings: bool = True
     show_system_mods: bool = False
+    # Боковая панель свёрнута до полосы со значками.
+    sidebar_rail: bool = False
+    # Свёрнутые разделы на странице Homebrew: «app», «overlay».
+    homebrew_collapsed: list = field(default_factory=list)
     # Модель и цвета консоли для рисунка на странице подключения (выбираются вручную).
     console_model: str = ""  # "", switch, oled, lite
     joycon_left: str = "neon-red"

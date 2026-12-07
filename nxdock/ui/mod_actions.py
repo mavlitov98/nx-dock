@@ -15,7 +15,7 @@ from ..core.ftp_client import friendly_error
 from ..core.mods import (CONTENTS_REL, DISABLED_REL, ModConflict, ModPackage, ModTitle,
                          PackageKind, analyze_package, backup_stamp, find_conflicts,
                          list_local_backups, package_files, set_mod_enabled)
-from ..core.paths import rjoin
+from ..core.paths import plural, rjoin
 from ..core.tasks import run_async
 from ..core.transfers import JobStatus, Source, TransferJob
 from .context import AppContext
@@ -165,12 +165,12 @@ class ModActions:
             listing += f"\n• …и ещё {total - len(sample)}"
         dialog = Adw.AlertDialog(
             heading="Конфликт файлов",
-            body=body + f"\n\nНовый мод заменит {total} файл(ов) уже установленного мода:\n"
+            body=body + f"\n\nНовый мод заменит {plural(total, 'файл', 'файла', 'файлов')} уже установленного мода:\n"
                         f"{listing}\n\nРекомендуем сделать резервную копию — тогда прежний мод "
                         "можно будет вернуть.")
         dialog.add_response("cancel", "Отмена")
-        dialog.add_response("plain", "Без бэкапа")
-        dialog.add_response("backup", "Бэкап и установка")
+        dialog.add_response("plain", "Без резервной копии")
+        dialog.add_response("backup", "С резервной копией")
         dialog.set_response_appearance("backup", Adw.ResponseAppearance.SUGGESTED)
         dialog.set_default_response("backup")
         dialog.set_close_response("cancel")
@@ -223,7 +223,7 @@ class ModActions:
     def _install_finished(self, job: TransferJob, pkg: ModPackage) -> None:
         pkg.cleanup()
         if job.status == JobStatus.DONE:
-            self.ctx.toast(f"Мод установлен · {job.total_files} файл(ов)")
+            self.ctx.toast(f"Мод установлен · {plural(job.total_files, 'файл', 'файла', 'файлов')}")
         elif job.status == JobStatus.FAILED:
             self._alert("Ошибка установки мода", job.error)
         self.ctx.session.notify_changed(self.contents_path)
@@ -251,7 +251,7 @@ class ModActions:
                 on_finished(job)
 
         job = self.ctx.transfers.download([Source(self.source_path(tid), True)], str(dest),
-                                          title=f"Бэкап мода · {name}", on_finished=finished,
+                                          title=f"Резервная копия мода · {name}", on_finished=finished,
                                           rename_to=stamp)
         if not quiet:
             self.ctx.toast("Резервное копирование добавлено в очередь")

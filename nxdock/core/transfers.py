@@ -18,7 +18,7 @@ from typing import Callable
 from gi.repository import GLib, GObject
 
 from .ftp_client import Cancelled, ConnectionLost, FtpClient, friendly_error, NETWORK_ERRORS
-from .paths import rjoin, rparent
+from .paths import plural, rjoin, rparent
 
 log = logging.getLogger(__name__)
 
@@ -232,7 +232,7 @@ class TransferManager(GObject.Object):
     def _make_title(prefix: str, paths: list[str]) -> str:
         if len(paths) == 1:
             return os.path.basename(paths[0].rstrip("/")) or paths[0]
-        return f"{prefix}: {len(paths)} объект(ов)"
+        return f"{prefix}: {plural(len(paths), 'объект', 'объекта', 'объектов')}"
 
     def _add(self, job: TransferJob) -> TransferJob:
         self.jobs.append(job)

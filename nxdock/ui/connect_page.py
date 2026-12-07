@@ -12,7 +12,7 @@ from ..core.session import State
 from .context import AppContext
 from ..core.console import MODELS
 from .console_art import ConsoleArt
-from .widgets import button, clamp, icon_bubble, label, scrolled
+from .widgets import button, icon_bubble, label, scrolled
 
 APP_ICON = DATA_DIR / "icons" / "io.github.nxdock.NXDock.svg"
 
@@ -36,7 +36,7 @@ class ConnectPage(Gtk.Box):
         self.columns.append(self._build_help())
         content.append(self.columns)
 
-        self.append(scrolled(clamp(content, 1180)))
+        self.append(scrolled(content))
         ctx.session.connect("state-changed", lambda *_a: self._sync_state())
         self._sync_state()
 
@@ -140,7 +140,7 @@ class ConnectPage(Gtk.Box):
         self.found_popover.set_parent(self.find_btn)
         self.port_row = Adw.SpinRow.new_with_range(1, 65535, 1)
         self.port_row.set_title("Порт")
-        self.port_row.set_subtitle("Режим DBI (файлы SD или установка игр) определяется сам")
+        self.port_row.set_subtitle("Обычно 5000 — DBI показывает его рядом с адресом")
         self.port_row.set_value(s.port)
         self.user_row = Adw.EntryRow(title="Логин (необязательно)", text=s.username)
         self.pass_row = Adw.PasswordEntryRow(title="Пароль (необязательно)", text=s.password)

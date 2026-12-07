@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from gi.repository import Adw, Gtk
 
-from ..core.paths import human_eta, human_size, human_speed
+from ..core.paths import human_eta, plural, human_size, human_speed
 from ..core.transfers import Direction, JobStatus, STATUS_LABELS, TransferJob
 from .context import AppContext
-from .widgets import button, clamp, icon_bubble, label
+from .widgets import button, icon_bubble, label
 
 
 MAX_FILE_LIST = 50  # больше файлов (бэкап SD) — без раскрывающегося списка
@@ -142,7 +142,7 @@ class TransferRow(Gtk.Box):
             self.add_css_class("done")
             took = max(j.finished_at - j.started_at, 0.001) if j.started_at else 0
             avg = j.total_bytes / took if took else 0
-            self.stats.set_text(f"{j.total_files} файл(ов) · {human_size(j.total_bytes)}"
+            self.stats.set_text(f"{plural(j.total_files, 'файл', 'файла', 'файлов')} · {human_size(j.total_bytes)}"
                                 + (f" · в среднем {human_speed(avg)}" if avg else ""))
         elif j.status == JobStatus.FAILED:
             self.status.add_css_class("error")
@@ -198,7 +198,7 @@ class TransfersPage(Gtk.Box):
         self.list = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         self.list.set_margin_bottom(24)
         sw = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
-        sw.set_child(clamp(self.list, 1000))
+        sw.set_child(self.list)
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, vexpand=True)
         self.stack.add_named(sw, "list")
         self.empty = Adw.StatusPage(
@@ -235,10 +235,13 @@ class TransfersPage(Gtk.Box):
         active = [j for j in jobs if j.is_active]
         done = [j for j in jobs if j.status == JobStatus.DONE]
         failed = [j for j in jobs if j.status == JobStatus.FAILED]
-        parts = [f"Активных: {len(active)}", f"завершено: {len(done)}"]
-        if failed:
-            parts.append(f"с ошибкой: {len(failed)}")
-        self.subtitle.set_text(" · ".join(parts))
+        # Только ненулевые счётчики; при пустой очереди подзаголовка нет — там своя заглушка.
+        parts = [text for n, text in ((len(active), f"идёт: {len(active)}"),
+                                      (len(done), f"завершено: {len(done)}"),
+                                      (len(failed), f"с ошибкой: {len(failed)}")) if n]
+        summary = " · ".join(parts)
+        self.subtitle.set_text(summary[:1].upper() + summary[1:])
+        self.subtitle.set_visible(bool(summary))
         self.cancel_all.set_sensitive(bool(active))
         self.clear_btn.set_sensitive(len(jobs) > len(active))
         self.stack.set_visible_child_name("list" if self.rows else "empty")

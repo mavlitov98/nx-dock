@@ -6,12 +6,12 @@ from gi.repository import Adw, GLib, Gtk
 
 from ..core import sd_backup
 from ..core.ftp_client import friendly_error
-from ..core.paths import human_size
+from ..core.paths import human_size, plural
 from ..core.tasks import run_async
 from ..core.transfers import Direction, JobStatus, TransferJob
 from .context import AppContext
 from .transfers_page import TransferRow
-from .widgets import (alert, button, card, clamp, confirm, label, offline_hint,
+from .widgets import (alert, button, card, confirm, label, offline_hint,
                       open_local_folder, page_head)
 
 
@@ -79,7 +79,7 @@ class BackupPage(Gtk.Box):
         content.append(snaps)
 
         sw = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
-        sw.set_child(clamp(content, 1000))
+        sw.set_child(content)
         self.append(sw)
 
         ctx.session.connect("state-changed", lambda *_a: self._on_state())
@@ -188,7 +188,7 @@ class BackupPage(Gtk.Box):
         self.start_btn.set_sensitive(self.ctx.session.sd_ready)
         if job.status == JobStatus.DONE:
             r = job.result
-            self.ctx.toast(f"Копия готова: скачано {r['downloaded']} файл(ов), "
+            self.ctx.toast(f"Копия готова: скачано {plural(r['downloaded'], 'файл', 'файла', 'файлов')}, "
                            f"{r['linked']} без изменений", 5)
             if job.skipped:
                 names = "\n".join(p.rsplit("/", 1)[-1] for p in job.skipped)

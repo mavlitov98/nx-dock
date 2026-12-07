@@ -15,7 +15,7 @@ from ..core.tasks import run_async
 from ..core.transfers import Direction, JobStatus, TransferJob
 from .context import AppContext
 from .transfers_page import TransferRow
-from .widgets import (alert, button, card, clamp, confirm, disconnected_status, format_date,
+from .widgets import (alert, button, card, confirm, disconnected_status, format_date,
                       label, open_local_folder, page_head)
 
 STEPS = [
@@ -163,7 +163,7 @@ class UltraNXPage(Gtk.Box):
 
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, vexpand=True)
         sw = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
-        sw.set_child(clamp(content, 1000))
+        sw.set_child(content)
         self.stack.add_named(sw, "main")
         self.stack.add_named(disconnected_status(ctx), "offline")
         self.append(self.stack)

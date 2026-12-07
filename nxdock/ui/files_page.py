@@ -6,7 +6,7 @@ import os
 
 from gi.repository import Gtk
 
-from ..core.paths import rnorm
+from ..core.paths import plural, rnorm
 from ..core.transfers import Direction, Source, TransferJob, JobStatus
 from .context import AppContext
 from .file_pane import FileItem, LocalPane, RemotePane
@@ -76,7 +76,7 @@ class FilesPage(Gtk.Box):
             self.ctx.toast("Нет подключения к консоли")
             return
         self.ctx.transfers.upload(paths, remote_dir)
-        self.ctx.toast(f"Загрузка на Switch: {len(paths)} объект(ов) добавлено в очередь")
+        self.ctx.toast(f"В очереди на Switch: {plural(len(paths), 'объект', 'объекта', 'объектов')}")
 
     def _download_items(self, items: list[FileItem]) -> None:
         self._download_sources([Source(i.path, i.is_dir, i.size) for i in items], self.local.path)
@@ -89,7 +89,7 @@ class FilesPage(Gtk.Box):
             self.ctx.toast("Нет прав на запись в эту папку")
             return
         self.ctx.transfers.download(sources, local_dir)
-        self.ctx.toast(f"Скачивание на ПК: {len(sources)} объект(ов) добавлено в очередь")
+        self.ctx.toast(f"В очереди на скачивание: {plural(len(sources), 'объект', 'объекта', 'объектов')}")
 
     def _on_job_finished(self, _m, job: TransferJob) -> None:
         if job.status not in (JobStatus.DONE, JobStatus.FAILED, JobStatus.CANCELLED):

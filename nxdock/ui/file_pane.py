@@ -12,7 +12,7 @@ from typing import Callable
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango
 
 from ..core.ftp_client import FtpClient, friendly_error
-from ..core.paths import human_size, rjoin, rname, rnorm, rparent
+from ..core.paths import human_size, plural, rjoin, rname, rnorm, rparent
 from ..core.tasks import run_async
 from ..core.transfers import Source
 from .context import AppContext
@@ -440,7 +440,7 @@ class FilePane(Gtk.Box):
             if items[0].is_dir:
                 what = f"папку {what} со всем содержимым"
         else:
-            what = f"{len(items)} объект(ов)"
+            what = plural(len(items), 'объект', 'объекта', 'объектов')
         where = "с консоли" if self.is_remote else "с компьютера"
         confirm(self, "Удалить?", f"Будет удалено {what} {where}. Это действие нельзя отменить.",
                 "Удалить", lambda: self._delete(items))

@@ -16,7 +16,7 @@ from ..core.paths import human_size
 from ..core.transfers import JobStatus, TransferJob
 from .context import AppContext
 from .transfers_page import TransferRow
-from .widgets import GameCover, button, choose_files, clamp, label
+from .widgets import GameCover, button, choose_files, label
 
 GAME_EXTS = (".nsp", ".nsz", ".xci", ".xcz")
 _TID_RE = re.compile(r"\[([0-9A-Fa-f]{16})\]")
@@ -135,7 +135,7 @@ class InstallPage(Gtk.Box):
         content.append(self.queue)
 
         sw = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
-        sw.set_child(clamp(content, 1000))
+        sw.set_child(content)
         self.append(sw)
 
         ctx.transfers.connect("activity-changed", lambda *_a: self._sync())

@@ -47,8 +47,10 @@ window.background {
   border-right: 1px solid var(--nx-line);
 }
 
+/* Логотип, значки меню и точка статуса стоят на одной оси — 36px от левого края,
+   это середина свёрнутой панели (72px). Так при сворачивании ничего не сдвигается. */
 .nx-brand {
-  padding: 18px 18px 14px 18px;
+  padding: 18px 16px 14px 16px;
 }
 
 .nx-brand-title {
@@ -71,7 +73,7 @@ window.background {
 
 .nx-nav > row {
   border-radius: 10px;
-  padding: 9px 12px;
+  padding: 9px 12px 9px 18px;
   margin: 2px 0;
   transition: background-color 180ms ease, box-shadow 180ms ease;
 }
@@ -106,7 +108,7 @@ window.background {
 
 .nx-status-card {
   margin: 12px;
-  padding: 12px 14px;
+  padding: 12px 14px 12px 18px;
   border-radius: 14px;
   background-color: alpha(white, 0.035);
   border: 1px solid var(--nx-line);
@@ -147,6 +149,30 @@ window.background {
   0% { opacity: 1; }
   50% { opacity: 0.35; }
   100% { opacity: 1; }
+}
+
+/* ---------------- свёрнутая боковая панель ---------------- */
+
+.nx-side-text {
+  transition: opacity 200ms ease;
+}
+
+.nx-sidebar.rail .nx-side-text {
+  opacity: 0;
+}
+
+.nx-status-card {
+  transition: background-color 200ms ease;
+}
+
+/* Активные передачи в свёрнутой панели — точка на значке вместо числа. */
+.nx-badge-dot {
+  min-width: 8px;
+  min-height: 8px;
+  margin: -3px -4px 0 0;
+  border-radius: 99px;
+  background-color: #12b6ea;
+  box-shadow: 0 0 0 2px #0d1118;
 }
 
 /* ---------------- заголовки страниц ---------------- */
@@ -545,6 +571,36 @@ button.nx-soft:hover {
   background-color: alpha(white, 0.12);
 }
 
+/* Цветные кнопки Adwaita — того же размера и формы, что nx-soft: стоят с ними в одном ряду.
+   Пилюли (.pill) и круглые (.circular) оставляем как есть. */
+button.suggested-action:not(.pill):not(.circular):not(.nx-compact),
+button.destructive-action:not(.pill):not(.circular):not(.nx-compact),
+splitbutton.suggested-action > button,
+splitbutton.suggested-action > menubutton > button {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  font-weight: 700;
+}
+
+button.suggested-action:not(.pill):not(.circular):not(.nx-compact),
+button.destructive-action:not(.pill):not(.circular):not(.nx-compact) {
+  padding-left: 16px;
+  padding-right: 16px;
+  border-radius: 12px;
+}
+
+splitbutton.suggested-action > button {
+  padding-left: 16px;
+  padding-right: 12px;
+  border-radius: 12px 0 0 12px;
+}
+
+splitbutton.suggested-action > menubutton > button {
+  padding-left: 8px;
+  padding-right: 10px;
+  border-radius: 0 12px 12px 0;
+}
+
 .nx-form row.entry,
 .nx-form row {
   background-color: transparent;
@@ -598,7 +654,7 @@ searchentry.nx-search {
 .nx-nav > row.nx-nav-group-row:hover {
   background: none;
   box-shadow: none;
-  padding: 14px 12px 4px 12px;
+  padding: 14px 12px 4px 18px;
   min-height: 0;
 }
 
@@ -666,6 +722,29 @@ searchentry.nx-search {
 
 .nx-app-icon {
   border-radius: 12px;
+}
+
+/* Стрелка сворачиваемого раздела: поворачивается вместо смены значка. */
+button.nx-collapse-arrow image {
+  transition: transform 220ms ease;
+}
+
+button.nx-collapse-arrow.collapsed image {
+  transform: rotate(-90deg);
+}
+
+/* Кнопка размером с метку (.nx-chip): действие в строке списка рядом со статусами. */
+button.nx-compact {
+  min-height: 0;
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+button.nx-compact image {
+  -gtk-icon-size: 14px;
 }
 
 /* ---------------- шаги обновления ---------------- */

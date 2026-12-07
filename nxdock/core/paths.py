@@ -59,6 +59,20 @@ def rname(path: str) -> str:
     return posixpath.basename(rnorm(path)) or "/"
 
 
+def plural(n: int, one: str, few: str, many: str) -> str:
+    """«1 файл», «3 файла», «5 файлов» — число вместе со словом в нужной форме."""
+    tail = abs(n) % 100
+    if 11 <= tail <= 14:
+        word = many
+    elif tail % 10 == 1:
+        word = one
+    elif 2 <= tail % 10 <= 4:
+        word = few
+    else:
+        word = many
+    return f"{n} {word}"
+
+
 def human_size(size: float | int | None) -> str:
     if size is None:
         return "—"

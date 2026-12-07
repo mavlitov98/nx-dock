@@ -28,6 +28,36 @@ def label(text: str = "", css: tuple[str, ...] | list[str] = (), xalign: float =
     return lbl
 
 
+class Clip(Gtk.Widget):
+    """Обёртка, которая может стать уже своего содержимого: лишнее обрезается.
+
+    Подписи в свёрнутой боковой панели уезжают под край, а не сжимаются и не переносятся —
+    значки при этом остаются на месте.
+    """
+
+    def __init__(self, child: Gtk.Widget):
+        super().__init__(overflow=Gtk.Overflow.HIDDEN, hexpand=child.get_hexpand())
+        self.child = child
+        child.set_parent(self)
+
+    def do_measure(self, orientation, for_size):
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            _mn, nat, _b1, _b2 = self.child.measure(orientation, -1)
+            return 0, nat, -1, -1
+        cmin = self.child.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+        return self.child.measure(orientation, max(for_size, cmin) if for_size >= 0 else -1)
+
+    def do_size_allocate(self, width, height, baseline):
+        cmin = self.child.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+        self.child.allocate(max(width, cmin), height, baseline, None)
+
+    def do_dispose(self):
+        if self.child is not None:
+            self.child.unparent()
+            self.child = None
+        Gtk.Widget.do_dispose(self)
+
+
 def icon_bubble(icon: str, color: str = "", size: int = 20) -> Gtk.Widget:
     img = Gtk.Image.new_from_icon_name(icon)
     img.set_pixel_size(size)
@@ -279,12 +309,6 @@ def open_local_folder(path: str) -> None:
 
 def section_title(text: str) -> Gtk.Label:
     return label(text.upper(), ("nx-section-title",))
-
-
-def clamp(child: Gtk.Widget, max_size: int = 1100) -> Adw.Clamp:
-    c = Adw.Clamp(maximum_size=max_size, tightening_threshold=max_size - 100)
-    c.set_child(child)
-    return c
 
 
 def scrolled(child: Gtk.Widget) -> Gtk.ScrolledWindow:

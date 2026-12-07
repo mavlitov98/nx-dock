@@ -8,6 +8,7 @@ from pathlib import Path
 from gi.repository import Adw, Gtk
 
 from ..core.console import JOYCON_COLORS, LITE_COLORS, MODELS
+from ..core.paths import plural
 from ..core.settings import TITLEDB_URL_DEFAULT
 from ..core.tasks import idle, run_async
 from .console_art import ConsoleArt
@@ -181,9 +182,9 @@ class PreferencesDialog(Adw.PreferencesDialog):
         def done(count: int) -> None:
             self.update_btn.set_sensitive(True)
             self.progress.set_visible(False)
-            self.update_row.set_subtitle(f"Обновлено: {count} игр")
+            self.update_row.set_subtitle(f"Обновлено: {plural(count, 'игра', 'игры', 'игр')}")
             self._update_db_row()
-            self.ctx.toast(f"База игр обновлена: {count} игр")
+            self.ctx.toast(f"База игр обновлена: {plural(count, 'игра', 'игры', 'игр')}")
             self._notify_db()
 
         def fail(exc: BaseException) -> None:
@@ -200,7 +201,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
     def _import(self) -> None:
         def chosen(paths: list[str]) -> None:
             run_async(lambda: self.ctx.titledb.import_file(Path(paths[0])),
-                      lambda n: (self._update_db_row(), self.ctx.toast(f"Импортировано: {n} игр"),
+                      lambda n: (self._update_db_row(), self.ctx.toast(f"Импортировано: {plural(n, 'игра', 'игры', 'игр')}"),
                                  self._notify_db()),
                       lambda exc: self.ctx.toast(f"Ошибка импорта: {exc}"))
 

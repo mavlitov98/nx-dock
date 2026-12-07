@@ -15,7 +15,7 @@ from ..core.ftp_client import Cancelled, friendly_error
 from ..core.paths import human_size, rparent
 from ..core.tasks import run_async
 from .context import AppContext
-from .widgets import button, card, clamp, disconnected_status, label, page_head
+from .widgets import button, card, disconnected_status, label, page_head
 
 
 class UsageBar(Gtk.Widget):
@@ -143,7 +143,7 @@ class SpacePage(Gtk.Box):
         content.append(files)
 
         sw = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
-        sw.set_child(clamp(content, 1000))
+        sw.set_child(content)
         return sw
 
     # ------------------------------------------------------------ сканирование
