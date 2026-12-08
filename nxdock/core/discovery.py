@@ -10,6 +10,7 @@ import ipaddress
 import json
 import socket
 import subprocess
+import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -34,35 +35,54 @@ class Found:
         return "dbi" in self.banner.lower()
 
 
+def _add(result: list[tuple[str, ipaddress.IPv4Network]], ip: str, prefix: int = 24) -> None:
+    addr = ipaddress.ip_address(ip)
+    if addr.version != 4 or addr.is_loopback or addr.is_link_local or addr.is_unspecified:
+        return
+    net = ipaddress.ip_network(f"{ip}/{max(prefix, 24)}", strict=False)
+    if all(own != ip for own, _n in result):
+        result.append((ip, net))
+
+
+def _linux_networks(result: list[tuple[str, ipaddress.IPv4Network]]) -> None:
+    out = subprocess.run(["ip", "-j", "-4", "addr", "show", "up"], capture_output=True,
+                         text=True, timeout=3, check=True).stdout
+    for iface in json.loads(out):
+        if iface.get("ifname", "").startswith(SKIP_IFACES):
+            continue
+        for a in iface.get("addr_info", []):
+            if a.get("family") == "inet":
+                _add(result, a["local"], int(a.get("prefixlen", 24)))
+
+
+def _outbound_ip() -> str | None:
+    """Адрес, через который идёт трафик наружу (пакеты не отправляются)."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("10.255.255.255", 1))
+            return s.getsockname()[0]
+    except OSError:
+        return None
+
+
 def local_networks() -> list[tuple[str, ipaddress.IPv4Network]]:
     """Собственные IPv4-адреса и их подсети (широкие сети сужаются до /24)."""
     result: list[tuple[str, ipaddress.IPv4Network]] = []
-    try:
-        out = subprocess.run(["ip", "-j", "-4", "addr", "show", "up"], capture_output=True,
-                             text=True, timeout=3, check=True).stdout
-        for iface in json.loads(out):
-            name = iface.get("ifname", "")
-            if name.startswith(SKIP_IFACES):
-                continue
-            for a in iface.get("addr_info", []):
-                if a.get("family") != "inet":
-                    continue
-                ip = a["local"]
-                prefix = max(int(a.get("prefixlen", 24)), 24)
-                net = ipaddress.ip_network(f"{ip}/{prefix}", strict=False)
-                if not net.is_loopback and not ipaddress.ip_address(ip).is_link_local:
-                    result.append((ip, net))
-    except (OSError, ValueError, subprocess.SubprocessError, KeyError):
-        pass
-    if not result:
-        # Запасной способ: адрес, через который идёт трафик наружу (пакеты не отправляются).
+    if sys.platform.startswith("linux"):
         try:
-            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-                s.connect(("10.255.255.255", 1))
-                ip = s.getsockname()[0]
-            if not ip.startswith("127."):
-                result.append((ip, ipaddress.ip_network(f"{ip}/24", strict=False)))
-        except OSError:
+            _linux_networks(result)
+        except (OSError, ValueError, subprocess.SubprocessError, KeyError):
+            pass
+    if not result:
+        # Windows/macOS (и Linux без iproute2): сначала основной адрес, затем остальные
+        # адреса компьютера. Маски там не узнать без лишних зависимостей — берём /24.
+        ip = _outbound_ip()
+        if ip:
+            _add(result, ip)
+        try:
+            for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+                _add(result, info[4][0])
+        except (OSError, ValueError):
             pass
     return result
 

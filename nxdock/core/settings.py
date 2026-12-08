@@ -8,7 +8,7 @@ import threading
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
-from .paths import CONFIG_DIR, default_backup_dir
+from .paths import CONFIG_DIR, USB_SUPPORTED, default_backup_dir
 
 SETTINGS_FILE = CONFIG_DIR / "settings.json"
 
@@ -66,6 +66,8 @@ class Settings:
             s.port = int(s.port)
         except (TypeError, ValueError):
             s.port = 5000
+        if not USB_SUPPORTED:
+            s.transport = "ftp"
         return s
 
     _lock = threading.Lock()

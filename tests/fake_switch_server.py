@@ -55,8 +55,59 @@ def make_nro(name: str, author: str, version: str, icon: bytes | None = None,
     return bytes(nro) + bytes(aset) + icon + bytes(nacp)
 
 
+# На Windows в имени папки нельзя двоеточие: на диске «1 - SD Card»,
+# а клиент по FTP видит «1: SD Card», как у DBI.
+ON_DISK = {"1: SD Card": "1 - SD Card", "2: Installed games": "2 - Installed games",
+           "7: Saves": "7 - Saves"} \
+    if sys.platform == "win32" or os.environ.get("NX_FAKE_WINNAMES") else {}
+
+
+def disk_name(name: str) -> str:
+    return ON_DISK.get(name, name)
+
+
+def mapped_fs():
+    from pyftpdlib.filesystems import AbstractedFS
+
+    to_disk = ON_DISK
+    to_ftp = {v: k for k, v in ON_DISK.items()}
+
+    class MappedFS(AbstractedFS):
+        def ftp2fs(self, ftppath):
+            parts = self.ftpnorm(ftppath).split("/")
+            if len(parts) > 1:
+                parts[1] = to_disk.get(parts[1], parts[1])
+            return super().ftp2fs("/".join(parts))
+
+        def fs2ftp(self, fspath):
+            path = super().fs2ftp(fspath)
+            parts = path.split("/")
+            if len(parts) > 1:
+                parts[1] = to_ftp.get(parts[1], parts[1])
+            return "/".join(parts)
+
+        def listdir(self, path):
+            names = super().listdir(path)
+            if os.path.normcase(os.path.realpath(path)) == os.path.normcase(os.path.realpath(self.root)):
+                names = [to_ftp.get(n, n) for n in names]
+            return names
+
+        def format_list(self, basedir, listing, ignore_err=True):
+            back = [to_disk.get(n, n) for n in listing] \
+                if os.path.normcase(os.path.realpath(basedir)) == os.path.normcase(os.path.realpath(self.root)) \
+                else listing
+            for line in super().format_list(basedir, back, ignore_err):
+                text = line.decode("utf-8", "replace") if isinstance(line, bytes) else line
+                for disk, ftp in to_ftp.items():
+                    if text.rstrip("\r\n").endswith(" " + disk):
+                        text = text[: text.rstrip("\r\n").rfind(disk)] + ftp + "\r\n"
+                yield text.encode("utf-8") if isinstance(line, bytes) else text
+
+    return MappedFS
+
+
 def build_tree(root: Path) -> None:
-    sd = root / "1: SD Card"
+    sd = root / disk_name("1: SD Card")
     contents = sd / "atmosphere" / "contents"
     games = {
         "01007EF00011E000": ["romfs/Actor/Pack/model.sbactorpack", "cheats/ABCDEF0123456789.txt"],
@@ -101,11 +152,11 @@ def build_tree(root: Path) -> None:
     if not big.exists():
         with open(big, "wb") as fh:
             fh.truncate(64 * 1024 * 1024)  # 64 МБ для проверки прогресса
-    saves = root / "7: Saves"
+    saves = root / disk_name("7: Saves")
     s = saves / "01007EF00011E000 [Zelda BotW]" / "0"
     s.mkdir(parents=True, exist_ok=True)
     (s / "option.sav").write_bytes(os.urandom(512))
-    (root / "2: Installed games").mkdir(exist_ok=True)
+    (root / disk_name("2: Installed games")).mkdir(exist_ok=True)
 
 
 def main() -> None:
@@ -127,6 +178,8 @@ def main() -> None:
     handler = FTPHandler
     handler.authorizer = auth
     handler.use_sendfile = False
+    if ON_DISK:
+        handler.abstracted_fs = mapped_fs()
     if throttle:
         from pyftpdlib.handlers import ThrottledDTPHandler
         dtp = ThrottledDTPHandler

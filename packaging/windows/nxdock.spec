@@ -1,0 +1,34 @@
+# PyInstaller: сборка NX Dock для Windows в среде MSYS2 UCRT64 (см. build.sh).
+# ruff: noqa
+import os
+
+ROOT = os.path.abspath(os.path.join(SPECPATH, "..", ".."))
+
+a = Analysis(
+    [os.path.join(SPECPATH, "launcher.py")],
+    pathex=[ROOT],
+    datas=[(os.path.join(ROOT, "nxdock", "data"), os.path.join("nxdock", "data"))],
+    hiddenimports=["nxdock.app"],
+    hooksconfig={
+        "gi": {
+            "module-versions": {"Gtk": "4.0", "Gdk": "4.0", "Gsk": "4.0", "Adw": "1"},
+            "icons": ["Adwaita", "hicolor"],
+            "themes": ["Adwaita"],
+            "languages": ["ru", "en"],
+        },
+    },
+    excludes=["tkinter", "unittest", "pydoc", "test"],
+    noarchive=False,
+)
+pyz = PYZ(a.pure)
+exe = EXE(
+    pyz,
+    a.scripts,
+    [],
+    exclude_binaries=True,
+    name="NX Dock",
+    icon=os.path.join(SPECPATH, "nxdock.ico"),
+    console=False,
+    upx=False,
+)
+coll = COLLECT(exe, a.binaries, a.datas, name="NX Dock", upx=False)

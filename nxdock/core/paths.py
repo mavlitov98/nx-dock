@@ -1,23 +1,39 @@
-"""Пути приложения (XDG) и утилиты для удалённых POSIX-путей."""
+"""Пути приложения (XDG; на Windows — AppData) и утилиты для удалённых POSIX-путей."""
 
 from __future__ import annotations
 
 import os
 import posixpath
+import sys
 from pathlib import Path
+
+IS_WINDOWS = sys.platform == "win32"
+# USB (MTP) работает через GVfs — его нет на Windows; там подключение только по Wi-Fi.
+USB_SUPPORTED = not IS_WINDOWS
 
 PACKAGE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = PACKAGE_DIR / "data"
 
 
-def _xdg(var: str, default: str) -> Path:
+def _xdg(var: str, default: str, win: tuple[str, str]) -> Path:
+    """Папка приложения по XDG; на Windows по умолчанию — %APPDATA% / %LOCALAPPDATA%.
+
+    Явно заданные XDG_* учитываются на любой системе (так тесты подменяют кэш).
+    """
     value = os.environ.get(var)
-    return Path(value) if value else Path.home() / default
+    if value:
+        return Path(value) / "nxdock"
+    if IS_WINDOWS:
+        win_var, sub = win
+        base = os.environ.get(win_var)
+        if base:
+            return Path(base) / "NX Dock" / sub if sub else Path(base) / "NX Dock"
+    return Path.home() / default / "nxdock"
 
 
-CONFIG_DIR = _xdg("XDG_CONFIG_HOME", ".config") / "nxdock"
-CACHE_DIR = _xdg("XDG_CACHE_HOME", ".cache") / "nxdock"
-USER_DATA_DIR = _xdg("XDG_DATA_HOME", ".local/share") / "nxdock"
+CONFIG_DIR = _xdg("XDG_CONFIG_HOME", ".config", ("APPDATA", ""))
+CACHE_DIR = _xdg("XDG_CACHE_HOME", ".cache", ("LOCALAPPDATA", "cache"))
+USER_DATA_DIR = _xdg("XDG_DATA_HOME", ".local/share", ("LOCALAPPDATA", "data"))
 
 
 def default_backup_dir() -> Path:

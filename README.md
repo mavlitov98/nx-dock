@@ -70,13 +70,24 @@ cd nx-dock
 
 Запуск без установки — `./run.sh`. Удаление — `./uninstall.sh`; настройки и резервные копии при этом остаются.
 
+### Windows (бета)
+
+Установщик `NX-Dock-…-setup.exe` собирается автоматически: в [Releases](https://github.com/mavlitov98/nx-dock/releases) для версий и во вкладке Actions для каждого коммита. Права администратора не нужны, Windows 10 и 11 (64-бит).
+
+На Windows пока работает только подключение по Wi-Fi: USB-кабель (MTP) поддерживается лишь на Linux. Установка игр по Wi-Fi работает через режим установки DBI (FTP).
+
+Собрать самостоятельно: в [MSYS2](https://www.msys2.org) (оболочка UCRT64) запустить `packaging/windows/build.sh` из папки проекта; для установщика нужен [Inno Setup 6](https://jrsoftware.org/isinfo.php).
+
 ## Данные
 
-| Что | Где |
-|---|---|
-| Настройки | `~/.config/nxdock/` |
-| Резервные копии | `~/Документы/NX Dock/` (меняется в настройках) |
-| Кэш | `~/.cache/nxdock/` |
+| Что | Linux | Windows |
+|---|---|---|
+| Настройки | `~/.config/nxdock/` | `%APPDATA%\NX Dock\` |
+| Резервные копии | `~/Документы/NX Dock/` | `Документы\NX Dock\` |
+| Кэш | `~/.cache/nxdock/` | `%LOCALAPPDATA%\NX Dock\cache\` |
+| Журнал ошибок | вывод терминала | `%LOCALAPPDATA%\NX Dock\nxdock.log` |
+
+Папку резервных копий можно поменять в настройках.
 
 ## Разработка
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 from gi.repository import Adw, GLib, Gtk
 
 from ..core import discovery
-from ..core.paths import DATA_DIR
+from ..core.paths import DATA_DIR, USB_SUPPORTED
 from ..core.tasks import run_async
 from ..core.ftp_client import MODE_INSTALL
 from ..core.session import State
@@ -115,6 +115,7 @@ class ConnectPage(Gtk.Box):
         self.transport.set_valign(Gtk.Align.CENTER)
         ht.set_hexpand(True)
         head.append(self.transport)
+        self.transport.set_visible(USB_SUPPORTED)
 
         self.usb_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         self.usb_list.add_css_class("boxed-list")
