@@ -70,7 +70,9 @@ class FakeMtpDevice:
         out = []
         for entry in os.scandir(folder):
             p = Path(entry.path)
-            st = entry.stat()
+            # Не entry.stat(): на Windows это запись каталога NTFS, она обновляется
+            # с задержкой и показывает старый размер только что изменённого файла.
+            st = p.stat()
             # Хранилища в корне называются как у DBI («1: SD Card»), даже если на диске
             # Windows папка без двоеточия (см. fake_switch_server.ON_DISK).
             name = _DBI_NAMES.get(entry.name, entry.name) if folder == self.root else entry.name
