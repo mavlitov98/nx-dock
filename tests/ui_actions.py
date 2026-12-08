@@ -197,8 +197,15 @@ def t_saves_check():
     sav = FTP_ROOT / "7: Saves" / "01007EF00011E000 [Zelda BotW]" / "0" / "option.sav"
     original = (backups[0] / "0" / "option.sav").read_bytes()
     sav.write_bytes(b"broken")
-    meta = json.loads(metas[0].read_text())
-    page._start_upload([str(p) for p in backups[0].iterdir()], meta["remote_path"], "test")  # noqa: SLF001
+    meta = json.loads(metas[0].read_text(encoding="utf-8"))
+    # Восстановление с подтверждением: окно подтверждаем сразу.
+    import nxdock.ui.saves_page as saves_mod
+    orig_confirm = saves_mod.confirm
+    saves_mod.confirm = lambda _parent, _title, _body, _label, callback, **_kw: callback()
+    try:
+        page._restore(backups[0], meta["remote_path"], "test")  # noqa: SLF001
+    finally:
+        saves_mod.confirm = orig_confirm
     t_saves_check.original = original
     t_saves_check.sav = sav
 
@@ -207,8 +214,10 @@ def t_saves_check():
 def t_saves_restored():
     check("восстановление сохранения", t_saves_check.sav.read_bytes() == t_saves_check.original)
     page = app.window.saves_page
-    page.fill_local()
-    check("список копий на ПК", page.local_box.get_first_child() is not None)
+    page._render()  # noqa: SLF001
+    copies = [b for e in page._entries() for b, _m in e.backups]  # noqa: SLF001
+    check("список копий на ПК", bool(copies) and page.list.get_first_child() is not None,
+          str(copies))
 
 
 # ---------------------------------------------------------------- обрыв связи

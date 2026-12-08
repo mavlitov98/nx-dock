@@ -55,8 +55,12 @@ jobs:
           NX_PORT=2131 NX_FTP_ROOT="$(cygpath -w "$ROOT")" python tests/core_features.py 2>&1 \
             | tee "$RUNNER_TEMP/core.log"; ok=${PIPESTATUS[0]}
           [ "$ok" = 0 ] || { report "Тесты ядра (FTP)" "$RUNNER_TEMP/core.log"; tail -50 "$RUNNER_TEMP/fake.log"; exit 1; }
-          echo "--- те же проверки через MTP-клиент (USB)"
-          NX_CLIENT=mtp NX_MTP_RENAME=0 NX_PORT=2131 NX_FTP_ROOT="$(cygpath -w "$ROOT")" \
+          echo "--- те же проверки через MTP-клиент (USB), на свежем дереве файлов"
+          ROOT2="$RUNNER_TEMP/fake_switch_mtp"
+          python -c "import sys; sys.path.insert(0, 'tests'); from pathlib import Path; \
+          from fake_switch_server import build_tree; p = Path(sys.argv[1]); p.mkdir(); build_tree(p)" \
+            "$(cygpath -w "$ROOT2")"
+          NX_CLIENT=mtp NX_MTP_RENAME=0 NX_PORT=2131 NX_FTP_ROOT="$(cygpath -w "$ROOT2")" \
             python tests/core_features.py 2>&1 | tee "$RUNNER_TEMP/core_mtp.log"; ok=${PIPESTATUS[0]}
           [ "$ok" = 0 ] || { report "Тесты ядра (MTP)" "$RUNNER_TEMP/core_mtp.log"; exit 1; }
           kill $SERVER || true
