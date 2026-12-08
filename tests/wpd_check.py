@@ -101,6 +101,8 @@ except Exception as exc:  # noqa: BLE001
 try:
     devices = wpd._COM.call(lambda: wpd._COM.api.list_devices())
     check("список устройств читается", isinstance(devices, list), str(devices))
+    found = wpd.find_devices()
+    check("диски не считаются консолью", all(not wpd._is_volume(d[1]) for d in found), str(found))
 except Exception as exc:  # noqa: BLE001
     import traceback
     traceback.print_exc()

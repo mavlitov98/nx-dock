@@ -211,7 +211,9 @@ class _Api:
                                     interface=iface)
 
     def key(self, spec: tuple[str, int]):
-        cls = getattr(self.port, "_tagpropertykey", None) or getattr(self.types, "_tagpropertykey")
+        # Тип ключа — из библиотеки PortableDeviceTypes: её методы (IPortableDeviceValues,
+        # коллекции ключей) проверяют тип строго.
+        cls = getattr(self.types, "_tagpropertykey", None) or getattr(self.port, "_tagpropertykey")
         k = cls()
         k.fmtid = self.comtypes.GUID(spec[0])
         k.pid = spec[1]
@@ -553,11 +555,17 @@ def available() -> bool:
         return False
 
 
+def _is_volume(device_id: str) -> bool:
+    """Диск или флешка, которые Windows тоже показывает через WPD (не MTP-устройство)."""
+    return "wpdbusenum" in device_id.lower()
+
+
 def find_devices() -> list[tuple[str, str, None]]:
     """MTP-устройства: (название, идентификатор, None). Консоль Switch — первой.
 
-    Если среди устройств есть Switch, возвращается только она: телефон
-    по ошибке не откроется вместо консоли.
+    Диски и флешки пропускаются. Если среди устройств есть Switch (код производителя
+    Nintendo — VID 057E — или название), возвращается только она: телефон по ошибке
+    не откроется вместо консоли.
     """
     try:
         devices = _COM.call(lambda: _COM.api.list_devices())  # type: ignore[union-attr]
@@ -565,9 +573,10 @@ def find_devices() -> list[tuple[str, str, None]]:
         log.warning("WPD: не удалось получить список устройств: %s", exc)
         return []
     found = [(f"{name}" if not maker or maker.lower() in name.lower() else f"{maker} {name}",
-              dev_id, None) for dev_id, name, maker in devices]
+              dev_id, None) for dev_id, name, maker in devices if not _is_volume(dev_id)]
     _NAMES.update({dev_id: name for name, dev_id, _v in found})
-    switch = [d for d in found if any(h in d[0].lower() for h in SWITCH_HINTS)]
+    switch = [d for d in found if "vid_057e" in d[1].lower()
+              or any(h in d[0].lower() for h in SWITCH_HINTS)]
     return switch or found
 
 
