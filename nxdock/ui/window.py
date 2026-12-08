@@ -8,7 +8,7 @@ from gi.repository import Adw, Gio, GLib, Gtk
 
 from .. import APP_ID, APP_NAME, VERSION
 from ..core.console import short_name
-from ..core.paths import DATA_DIR, plural
+from ..core.paths import DATA_DIR, IS_WINDOWS, plural
 from ..core.ftp_client import MODE_INSTALL
 from ..core.session import STATE_LABELS, State
 from ..core.transfers import JobStatus
@@ -93,6 +93,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.set_size_request(640, 520)
 
         self.toasts = Adw.ToastOverlay()
+        self._toasts_by_id: dict[str, Adw.Toast] = {}
         self.split = Adw.OverlaySplitView(sidebar_width_fraction=SIDEBAR_FRACTION,
                                           min_sidebar_width=SIDEBAR_MIN,
                                           max_sidebar_width=SIDEBAR_MAX)
@@ -492,11 +493,30 @@ class MainWindow(Adw.ApplicationWindow):
         app = self.get_application()
         if app is None:
             return
+        if IS_WINDOWS:
+            # Уведомления GLib на Windows — старые подсказки из трея без кнопок:
+            # там сообщение показывается внутри окна.
+            self._window_toast(text, timeout, page, notif_id)
+            return
         n = Gio.Notification.new(APP_NAME)
         n.set_body(text)
         n.set_icon(Gio.ThemedIcon.new(APP_ID))
         n.set_default_action(Gio.Action.print_detailed_name("app.show-page", GLib.Variant("s", page)))
         app.send_notification(notif_id, n)
+
+    def _window_toast(self, text: str, timeout: int, page: str, notif_id: str) -> None:
+        old = self._toasts_by_id.pop(notif_id, None)
+        if old is not None:
+            old.dismiss()
+        toast = Adw.Toast(title=GLib.markup_escape_text(text), timeout=max(timeout, 3))
+        if page and page != self.stack.get_visible_child_name():
+            toast.set_button_label("Открыть")
+            toast.set_action_name("app.show-page")
+            toast.set_action_target_value(GLib.Variant("s", page))
+        toast.connect("dismissed", lambda t: self._toasts_by_id.get(notif_id) is t
+                      and self._toasts_by_id.pop(notif_id, None))
+        self._toasts_by_id[notif_id] = toast
+        self.toasts.add_toast(toast)
 
     def _install_actions(self) -> None:
         app = self.get_application()

@@ -25,9 +25,26 @@ if getattr(sys, "frozen", False):
 if os.environ.get("NXDOCK_SMOKE"):
     from gi.repository import Gio, GLib
 
+    def _dump_heights(widget, depth: int = 0) -> None:
+        """Какие виджеты задают минимальную высоту окна (для отладки вёрстки на Windows)."""
+        from gi.repository import Gtk
+
+        minimum = widget.measure(Gtk.Orientation.VERTICAL, -1)[0]
+        if minimum >= 300 or depth < 4:
+            print(f"{'  ' * depth}{minimum:4d} {widget.get_name()} {widget.get_css_classes()[:3]}")
+        if depth < 12 and (minimum >= 300 or depth < 4):
+            child = widget.get_first_child()
+            while child is not None:
+                if child.get_visible():
+                    _dump_heights(child, depth + 1)
+                child = child.get_next_sibling()
+
     def _smoke_quit() -> bool:
         app = Gio.Application.get_default()
         ok = app is not None and getattr(app, "window", None) is not None
+        if ok:
+            print("Минимальные высоты:")
+            _dump_heights(app.window)
         print("SMOKE", "OK" if ok else "NO WINDOW", flush=True)
         if not ok:
             os._exit(3)

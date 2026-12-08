@@ -4,9 +4,11 @@
 
 # NX Dock
 
-Менеджер Nintendo Switch для Linux. Работает через [DBI](https://github.com/rashevskyv/dbi) по Wi-Fi или USB-кабелю.
+Менеджер Nintendo Switch для Linux и Windows. Работает через [DBI](https://github.com/rashevskyv/dbi) по Wi-Fi или USB-кабелю (на Windows пока только Wi-Fi).
 
 ![Linux](https://img.shields.io/badge/Linux-GTK_4_·_libadwaita-1f2430?logo=linux&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows-10_·_11_%28бета%29-1f2430?logo=windows&logoColor=white)
+[![Сборка Windows](https://github.com/mavlitov98/nx-dock/actions/workflows/windows.yml/badge.svg)](https://github.com/mavlitov98/nx-dock/actions/workflows/windows.yml)
 ![Python](https://img.shields.io/badge/Python-3.11+-1f2430?logo=python&logoColor=white)
 ![License](https://img.shields.io/github/license/mavlitov98/nx-dock?color=12b6ea)
 
