@@ -13,6 +13,11 @@ if [[ "${SKIP_DEPS:-}" != 1 ]]; then
         $P-pyinstaller $P-pyinstaller-hooks-contrib $P-librsvg
 fi
 
+# comtypes — USB (MTP) через Windows Portable Devices.
+python -m pip install --break-system-packages --quiet comtypes
+# Обёртки библиотек типов WPD создаются заранее и попадают в сборку.
+python -c "import comtypes.client as c; c.GetModule('portabledeviceapi.dll'); c.GetModule('portabledevicetypes.dll')"
+
 VERSION=$(python -c "import nxdock; print(nxdock.VERSION)")
 echo "→ NX Dock $VERSION"
 

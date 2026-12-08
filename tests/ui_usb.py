@@ -45,6 +45,16 @@ from nxdock.app import NXDockApp  # noqa: E402
 DEVICE = [("Nintendo Switch (DBI)", Gio.File.new_for_path(str(ROOT)).get_uri(), None)]
 session_mod.find_devices = lambda: list(DEVICE)
 
+# NX_USB_BACKEND=wpd — путь Windows: MtpClient и поиск в фоне, вместо Windows Portable
+# Devices — фальшивое MTP-устройство поверх той же папки (без переименования).
+if os.environ.get("NX_USB_BACKEND") == "wpd":
+    from mtp_fake import FakeMtpDevice
+
+    import nxdock.core.wpd as wpd_mod
+    session_mod.IS_WINDOWS = True
+    wpd_mod.find_devices = lambda: [(d[0], "fake-switch", None) for d in DEVICE]
+    wpd_mod.open_device = lambda _id: FakeMtpDevice(ROOT, can_rename=False)
+
 app = NXDockApp()
 app.set_flags(app.get_flags() | Gio.ApplicationFlags.NON_UNIQUE)
 results: list[tuple[str, bool]] = []

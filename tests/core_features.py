@@ -45,8 +45,24 @@ def check(name: str, cond: bool, info: str = "") -> None:
     print(("PASS " if cond else "FAIL ") + name + (f" — {info}" if info else ""), flush=True)
 
 
+# NX_CLIENT=mtp — те же проверки через MtpClient (как USB на Windows) на фальшивом
+# MTP-устройстве поверх папки тестового сервера; NX_MTP_RENAME=0 — устройство
+# не умеет переименовывать (перенос через ПК).
+USE_MTP = os.environ.get("NX_CLIENT") == "mtp"
+
+
+def new_client() -> FtpClient:
+    if USE_MTP:
+        from mtp_fake import FakeMtpDevice
+        from nxdock.core.mtp_client import MtpClient
+        rename = os.environ.get("NX_MTP_RENAME", "1") != "0"
+        return MtpClient(ConnectionConfig("fake-device", 0),  # type: ignore[return-value]
+                         lambda _id: FakeMtpDevice(FTP_ROOT, can_rename=rename))
+    return FtpClient(ConnectionConfig("127.0.0.1", PORT))
+
+
 def client() -> FtpClient:
-    c = FtpClient(ConnectionConfig("127.0.0.1", PORT))
+    c = new_client()
     c.connect()
     return c
 
@@ -66,7 +82,7 @@ def run_job(tm: TransferManager, make) -> object:
 
 
 c = client()
-tm = TransferManager(lambda: FtpClient(ConnectionConfig("127.0.0.1", PORT)))
+tm = TransferManager(new_client)
 
 # ------------------------------------------------------------ чтение фрагментов
 data = (SD_DISK / "switch/DBI/DBI.nro").read_bytes()

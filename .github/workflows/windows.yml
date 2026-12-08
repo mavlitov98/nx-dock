@@ -37,7 +37,7 @@ jobs:
 
       - name: Тесты ядра (тестовый FTP-сервер)
         run: |
-          python -m pip install --break-system-packages --quiet pyftpdlib
+          python -m pip install --break-system-packages --quiet pyftpdlib comtypes
           ROOT="$RUNNER_TEMP/fake_switch"
           python tests/fake_switch_server.py "$(cygpath -w "$ROOT")" 2131 > "$RUNNER_TEMP/fake.log" 2>&1 &
           SERVER=$!
@@ -48,7 +48,15 @@ jobs:
           done
           NX_PORT=2131 NX_FTP_ROOT="$(cygpath -w "$ROOT")" python tests/core_features.py \
             || { echo "--- лог тестового сервера"; tail -50 "$RUNNER_TEMP/fake.log"; exit 1; }
+          echo "--- те же проверки через MTP-клиент (USB)"
+          NX_CLIENT=mtp NX_MTP_RENAME=0 NX_PORT=2131 NX_FTP_ROOT="$(cygpath -w "$ROOT")" \
+            python tests/core_features.py
           kill $SERVER || true
+
+      - name: Тесты USB (MTP)
+        run: |
+          python tests/mtp_client_check.py
+          python tests/wpd_check.py
 
       - name: Inno Setup
         shell: pwsh
@@ -66,6 +74,7 @@ jobs:
           LOG="$(cygpath -u "$LOCALAPPDATA")/NX Dock/nxdock.log"
           cat "$LOG"
           grep -q "SMOKE OK" "$LOG"
+          grep -q "WPD OK" "$LOG"
 
       - uses: actions/upload-artifact@v4
         with:

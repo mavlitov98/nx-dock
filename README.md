@@ -4,7 +4,7 @@
 
 # NX Dock
 
-Менеджер Nintendo Switch для Linux и Windows. Работает через [DBI](https://github.com/rashevskyv/dbi) по Wi-Fi или USB-кабелю (на Windows пока только Wi-Fi).
+Менеджер Nintendo Switch для Linux и Windows. Работает через [DBI](https://github.com/rashevskyv/dbi) по Wi-Fi или USB-кабелю.
 
 ![Linux](https://img.shields.io/badge/Linux-GTK_4_·_libadwaita-1f2430?logo=linux&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-10_·_11_%28бета%29-1f2430?logo=windows&logoColor=white)
@@ -78,7 +78,7 @@ packaging/linux/install.sh
 
 Установщик `NX-Dock-…-setup.exe` собирается автоматически: в [Releases](https://github.com/mavlitov98/nx-dock/releases) для версий и во вкладке Actions для каждого коммита. Права администратора не нужны, Windows 10 и 11 (64-бит).
 
-На Windows пока работает только подключение по Wi-Fi: USB-кабель (MTP) поддерживается лишь на Linux. Установка игр по Wi-Fi работает через режим установки DBI (FTP).
+Работают и Wi-Fi, и USB-кабель. По кабелю NX Dock открывает консоль через Windows Portable Devices — так же, как Проводник, драйверы не нужны. Поддержка USB на Windows пока в бете: если что-то не так, приложите к сообщению файл `%LOCALAPPDATA%\NX Dock\nxdock.log`.
 
 Собрать самостоятельно: в [MSYS2](https://www.msys2.org) (оболочка UCRT64) запустить `packaging/windows/build.sh` из папки проекта; для установщика нужен [Inno Setup 6](https://jrsoftware.org/isinfo.php).
 

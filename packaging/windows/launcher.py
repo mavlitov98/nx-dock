@@ -45,6 +45,14 @@ if os.environ.get("NXDOCK_SMOKE"):
         if ok:
             print("Минимальные высоты:")
             _dump_heights(app.window)
+        if sys.platform == "win32":
+            # USB (MTP): библиотеки WPD и comtypes попали в сборку и работают.
+            from nxdock.core import wpd
+            try:
+                devices = wpd._COM.call(lambda: wpd._COM.api.list_devices())
+                print("WPD OK", devices, flush=True)
+            except Exception as exc:  # noqa: BLE001
+                print("WPD FAIL", repr(exc), flush=True)
         print("SMOKE", "OK" if ok else "NO WINDOW", flush=True)
         if not ok:
             os._exit(3)

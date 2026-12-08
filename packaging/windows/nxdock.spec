@@ -2,13 +2,16 @@
 # ruff: noqa
 import os
 
+from PyInstaller.utils.hooks import collect_submodules
+
 ROOT = os.path.abspath(os.path.join(SPECPATH, "..", ".."))
 
 a = Analysis(
     [os.path.join(SPECPATH, "launcher.py")],
     pathex=[ROOT],
     datas=[(os.path.join(ROOT, "nxdock", "data"), os.path.join("nxdock", "data"))],
-    hiddenimports=["nxdock.app"],
+    hiddenimports=["nxdock.app", "nxdock.core.wpd", "nxdock.core.mtp_client"]
+    + collect_submodules("comtypes", filter=lambda name: ".test" not in name),
     hooksconfig={
         "gi": {
             "module-versions": {"Gtk": "4.0", "Gdk": "4.0", "Gsk": "4.0", "Adw": "1"},

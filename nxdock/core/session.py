@@ -11,7 +11,7 @@ from gi.repository import GLib, GObject
 from .ftp_client import (MODE_INSTALL, MODE_SD, ConnectionConfig, ConnectionLost, FtpClient,
                          NETWORK_ERRORS, detect_mode, friendly_error,
                          probe_mode)
-from .paths import CACHE_DIR, rnorm
+from .paths import CACHE_DIR, IS_WINDOWS, rnorm
 from .settings import Settings
 from .tasks import run_async
 from .usb_client import USB_HOST, UsbClient, detect_install_root, find_devices, mount_volume
@@ -127,7 +127,13 @@ class Session(GObject.Object):
 
     def _make_client(self) -> FtpClient:
         config = self.make_config()
-        return UsbClient(config) if self.is_usb else FtpClient(config)  # type: ignore[return-value]
+        if not self.is_usb:
+            return FtpClient(config)
+        if IS_WINDOWS:
+            from . import wpd
+            from .mtp_client import MtpClient
+            return MtpClient(config, wpd.open_device)  # type: ignore[return-value]
+        return UsbClient(config)  # type: ignore[return-value]
 
     def new_client(self) -> FtpClient:
         """Отдельное соединение (для передач файлов)."""
@@ -167,7 +173,15 @@ class Session(GObject.Object):
 
     def _find_usb(self, then: Callable[[str], None]) -> None:
         """Найти консоль среди MTP-устройств и подключить её том (главный поток)."""
-        devices = find_devices()
+        if IS_WINDOWS:
+            # Windows Portable Devices: первый поиск может занять пару секунд — в фоне.
+            from . import wpd
+            run_async(wpd.find_devices, lambda devs: self._use_usb_devices(devs, then),
+                      lambda _exc: self._use_usb_devices([], then))
+            return
+        self._use_usb_devices(find_devices(), then)
+
+    def _use_usb_devices(self, devices: list, then: Callable[[str], None]) -> None:
         if not devices:
             self.usb_uri = ""
             then("Консоль не найдена по USB. Подключите Switch кабелем и выберите в DBI "

@@ -6,7 +6,7 @@ import os
 
 from gi.repository import Gtk
 
-from ..core.paths import plural, rnorm
+from ..core.paths import IS_WINDOWS, plural, rnorm
 from ..core.transfers import Direction, Source, TransferJob, JobStatus
 from .context import AppContext
 from .file_pane import FileItem, LocalPane, RemotePane
@@ -23,7 +23,8 @@ class FilesPage(Gtk.Box):
         header = Gtk.Box(spacing=12)
         titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
         titles.append(label("Файлы", ("nx-page-title",)))
-        titles.append(label("Перетаскивайте файлы между панелями или из «Файлов» Ubuntu",
+        titles.append(label("Перетаскивайте файлы между панелями или из "
+                            + ("Проводника" if IS_WINDOWS else "«Файлов» Ubuntu"),
                             ("nx-page-sub",), wrap=True))
         header.append(titles)
         self.append(header)

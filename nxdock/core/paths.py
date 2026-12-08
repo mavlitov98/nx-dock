@@ -8,8 +8,17 @@ import sys
 from pathlib import Path
 
 IS_WINDOWS = sys.platform == "win32"
-# USB (MTP) работает через GVfs — его нет на Windows; там подключение только по Wi-Fi.
-USB_SUPPORTED = not IS_WINDOWS
+
+
+def _usb_supported() -> bool:
+    """USB (MTP): на Linux — GVfs, на Windows — Windows Portable Devices (нужен comtypes)."""
+    if not IS_WINDOWS:
+        return True
+    import importlib.util
+    return importlib.util.find_spec("comtypes") is not None
+
+
+USB_SUPPORTED = _usb_supported()
 
 PACKAGE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = PACKAGE_DIR / "data"
