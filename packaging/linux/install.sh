@@ -6,7 +6,7 @@
 set -euo pipefail
 
 APP_ID="io.github.nxdock.NXDock"
-SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 APP_DIR="$DATA_HOME/nxdock/app"
 BIN_DIR="$HOME/.local/bin"

@@ -57,18 +57,20 @@
 
 ## Установка
 
+### Linux
+
 Нужны Ubuntu 25.10+ или другой дистрибутив с Python 3.11+, GTK 4.14+ и libadwaita 1.7+.
 
 ```bash
 sudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 gvfs-backends
 git clone https://github.com/mavlitov98/nx-dock.git
 cd nx-dock
-./install.sh
+packaging/linux/install.sh
 ```
 
 После установки NX Dock появится в меню приложений, из терминала его запускает команда `nxdock`. При первом запуске программа скачивает базу названий игр, около 26 МБ.
 
-Запуск без установки — `./run.sh`. Удаление — `./uninstall.sh`; настройки и резервные копии при этом остаются.
+Запуск без установки — `packaging/linux/run.sh`. Удаление — `packaging/linux/uninstall.sh`; настройки и резервные копии при этом остаются.
 
 ### Windows (бета)
 
