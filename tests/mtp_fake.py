@@ -14,8 +14,12 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
+from fake_switch_server import ON_DISK
 from nxdock.core.mtp_client import (MtpDenied, MtpExists, MtpGone, MtpNotFound, MtpObject,
                                     MtpUnsupported)
+
+
+_DBI_NAMES = {disk: dbi for dbi, disk in ON_DISK.items()}
 
 
 class FakeMtpDevice:
@@ -67,7 +71,10 @@ class FakeMtpDevice:
         for entry in os.scandir(folder):
             p = Path(entry.path)
             st = entry.stat()
-            out.append(MtpObject(self._id(p), entry.name, entry.is_dir(),
+            # Хранилища в корне называются как у DBI («1: SD Card»), даже если на диске
+            # Windows папка без двоеточия (см. fake_switch_server.ON_DISK).
+            name = _DBI_NAMES.get(entry.name, entry.name) if folder == self.root else entry.name
+            out.append(MtpObject(self._id(p), name, entry.is_dir(),
                                  0 if entry.is_dir() else st.st_size,
                                  datetime.fromtimestamp(st.st_mtime)))
         return out
