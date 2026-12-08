@@ -84,10 +84,16 @@ def in_com():
                    ctypes.sizeof(ctypes.c_void_p))
     wpd._vcall(coll, types.IPortableDevicePropVariantCollection, "Add", 5,
                (ctypes.c_void_p,), ctypes.byref(pv2))
-    check("коллекция для удаления", coll.GetCount() == 1)
+    def count(obj, iface) -> int:
+        # GetCount описан в библиотеке типов как [in] DWORD* — вызываем напрямую.
+        n = ctypes.c_ulong(0)
+        wpd._vcall(obj, iface, "GetCount", 3, (ctypes.POINTER(ctypes.c_ulong),), ctypes.byref(n))
+        return n.value
+
+    check("коллекция для удаления", count(coll, types.IPortableDevicePropVariantCollection) == 1)
 
     keys = api.keys(wpd.PK_NAME, wpd.PK_SIZE)
-    check("набор ключей", keys.GetCount() == 2)
+    check("набор ключей", count(keys, types.IPortableDeviceKeyCollection) == 2)
     return True
 
 
