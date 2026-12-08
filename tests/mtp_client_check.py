@@ -15,6 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from fake_switch_server import disk_name  # noqa: E402
 from mtp_fake import FakeMtpDevice  # noqa: E402
 
 from nxdock.core.ftp_client import Cancelled, ConnectionConfig, ConnectionLost  # noqa: E402
@@ -41,11 +42,11 @@ def raises(fn, exc_type) -> bool:
 
 
 root = Path(tempfile.mkdtemp(prefix="nx-mtp-"))
-sd = root / "1: SD Card"
+sd = root / disk_name("1: SD Card")  # на Windows в имени папки нельзя двоеточие
 (sd / "switch").mkdir(parents=True)
 (sd / "switch" / "a.nro").write_bytes(b"A" * 300_000)
-(root / "5: SD Card install").mkdir()
-(root / "2: Installed games").mkdir()
+(root / disk_name("5: SD Card install")).mkdir()
+(root / disk_name("2: Installed games")).mkdir()
 work = Path(tempfile.mkdtemp(prefix="nx-mtp-pc-"))
 
 devices: list[FakeMtpDevice] = []

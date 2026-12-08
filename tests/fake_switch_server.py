@@ -58,7 +58,8 @@ def make_nro(name: str, author: str, version: str, icon: bytes | None = None,
 # На Windows в имени папки нельзя двоеточие: на диске «1 - SD Card»,
 # а клиент по FTP видит «1: SD Card», как у DBI.
 ON_DISK = {"1: SD Card": "1 - SD Card", "2: Installed games": "2 - Installed games",
-           "7: Saves": "7 - Saves"} \
+           "4: SD Card install": "4 - SD Card install", "5: SD Card install": "5 - SD Card install",
+           "5: NAND install": "5 - NAND install", "7: Saves": "7 - Saves"} \
     if sys.platform == "win32" or os.environ.get("NX_FAKE_WINNAMES") else {}
 
 
