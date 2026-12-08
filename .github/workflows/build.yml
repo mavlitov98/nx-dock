@@ -47,17 +47,30 @@ jobs:
             kill -0 $SERVER 2>/dev/null || { echo "Тестовый сервер упал:"; cat "$RUNNER_TEMP/fake.log"; exit 1; }
             sleep 1
           done
-          NX_PORT=2131 NX_FTP_ROOT="$(cygpath -w "$ROOT")" python tests/core_features.py \
-            || { echo "--- лог тестового сервера"; tail -50 "$RUNNER_TEMP/fake.log"; exit 1; }
+          set +e  # коды выхода проверяются явно, чтобы успеть сообщить об ошибке
+          # Хвост вывода упавшего теста — в аннотацию (её видно без входа в GitHub).
+          report() {
+            echo "::error title=$1::$(tail -40 "$2" | sed -e 's/%/%25/g' | sed -e ':a;N;$!ba;s/\n/%0A/g')"
+          }
+          NX_PORT=2131 NX_FTP_ROOT="$(cygpath -w "$ROOT")" python tests/core_features.py 2>&1 \
+            | tee "$RUNNER_TEMP/core.log"; ok=${PIPESTATUS[0]}
+          [ "$ok" = 0 ] || { report "Тесты ядра (FTP)" "$RUNNER_TEMP/core.log"; tail -50 "$RUNNER_TEMP/fake.log"; exit 1; }
           echo "--- те же проверки через MTP-клиент (USB)"
           NX_CLIENT=mtp NX_MTP_RENAME=0 NX_PORT=2131 NX_FTP_ROOT="$(cygpath -w "$ROOT")" \
-            python tests/core_features.py
+            python tests/core_features.py 2>&1 | tee "$RUNNER_TEMP/core_mtp.log"; ok=${PIPESTATUS[0]}
+          [ "$ok" = 0 ] || { report "Тесты ядра (MTP)" "$RUNNER_TEMP/core_mtp.log"; exit 1; }
           kill $SERVER || true
 
       - name: Тесты USB (MTP)
         run: |
-          python tests/mtp_client_check.py
-          python tests/wpd_check.py
+          set +e
+          report() {
+            echo "::error title=$1::$(tail -40 "$2" | sed -e 's/%/%25/g' | sed -e ':a;N;$!ba;s/\n/%0A/g')"
+          }
+          python tests/mtp_client_check.py 2>&1 | tee "$RUNNER_TEMP/mtp.log"; ok=${PIPESTATUS[0]}
+          [ "$ok" = 0 ] || { report "Проверки MTP" "$RUNNER_TEMP/mtp.log"; exit 1; }
+          python tests/wpd_check.py 2>&1 | tee "$RUNNER_TEMP/wpd.log"; ok=${PIPESTATUS[0]}
+          [ "$ok" = 0 ] || { report "Проверки WPD" "$RUNNER_TEMP/wpd.log"; exit 1; }
 
       - name: Inno Setup
         shell: pwsh
@@ -74,8 +87,10 @@ jobs:
           NXDOCK_SMOKE=1 "dist/NX Dock/NX Dock.exe" || true
           LOG="$(cygpath -u "$LOCALAPPDATA")/NX Dock/nxdock.log"
           cat "$LOG"
-          grep -q "SMOKE OK" "$LOG"
-          grep -q "WPD OK" "$LOG"
+          if ! grep -q "SMOKE OK" "$LOG" || ! grep -q "WPD OK" "$LOG"; then
+            echo "::error title=Проверка сборки::$(tail -40 "$LOG" | sed -e 's/%/%25/g' | sed -e ':a;N;$!ba;s/\n/%0A/g')"
+            exit 1
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
