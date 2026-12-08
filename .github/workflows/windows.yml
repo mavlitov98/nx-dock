@@ -13,6 +13,8 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"  # кодировка Windows по умолчанию — cp1252, а в тестах кириллица
     defaults:
       run:
         shell: msys2 {0}
@@ -39,8 +41,13 @@ jobs:
           ROOT="$RUNNER_TEMP/fake_switch"
           python tests/fake_switch_server.py "$(cygpath -w "$ROOT")" 2131 > "$RUNNER_TEMP/fake.log" 2>&1 &
           SERVER=$!
-          sleep 3
-          NX_PORT=2131 NX_FTP_ROOT="$(cygpath -w "$ROOT")" python tests/core_features.py
+          for i in $(seq 1 60); do
+            python -c "import socket; socket.create_connection(('127.0.0.1', 2131), 1).close()" 2>/dev/null && break
+            kill -0 $SERVER 2>/dev/null || { echo "Тестовый сервер упал:"; cat "$RUNNER_TEMP/fake.log"; exit 1; }
+            sleep 1
+          done
+          NX_PORT=2131 NX_FTP_ROOT="$(cygpath -w "$ROOT")" python tests/core_features.py \
+            || { echo "--- лог тестового сервера"; tail -50 "$RUNNER_TEMP/fake.log"; exit 1; }
           kill $SERVER || true
 
       - name: Inno Setup

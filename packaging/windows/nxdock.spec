@@ -24,7 +24,7 @@ pyz = PYZ(a.pure)
 exe = EXE(
     pyz,
     a.scripts,
-    [],
+    [("X utf8_mode=1", None, "OPTION")],  # UTF-8 вместо cp1251/cp1252 по умолчанию
     exclude_binaries=True,
     name="NX Dock",
     icon=os.path.join(SPECPATH, "nxdock.ico"),

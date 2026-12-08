@@ -121,7 +121,7 @@ def build_tree(root: Path) -> None:
             p = contents / tid / f
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(os.urandom(2048))
-    (contents / "01007EF00011E000" / "cheats" / "ABCDEF0123456789.txt").write_text(CHEATS)
+    (contents / "01007EF00011E000" / "cheats" / "ABCDEF0123456789.txt").write_text(CHEATS, encoding="utf-8")
     # Отключённый мод (перенесён в contents_disabled).
     off = sd / "atmosphere" / "contents_disabled" / "0100ABF008968000" / "romfs"
     off.mkdir(parents=True, exist_ok=True)
@@ -140,9 +140,9 @@ def build_tree(root: Path) -> None:
     aio = sd / "config" / "aio-switch-updater"
     aio.mkdir(parents=True, exist_ok=True)
     (aio / "custom_packs.json").write_text(
-        '{"ams": {"[PACK] UltraNX 3.1|R2": "https://example/Ultra.zip"}}')
+        '{"ams": {"[PACK] UltraNX 3.1|R2": "https://example/Ultra.zip"}}', encoding="utf-8")
     (sd / "bootloader").mkdir(exist_ok=True)
-    (sd / "bootloader" / "hekate_ipl.ini").write_text("[config]\nautoboot=1  # мои настройки\n")
+    (sd / "bootloader" / "hekate_ipl.ini").write_text("[config]\nautoboot=1  # мои настройки\n", encoding="utf-8")
     (sd / "atmosphere" / "package3").write_bytes(b"OLD-PACKAGE3" * 100)
     (sd / "Nintendo").mkdir(exist_ok=True)
     jksv = sd / "JKSV" / "The Legend of Zelda Breath of the Wild" / "2026-11-30 backup"

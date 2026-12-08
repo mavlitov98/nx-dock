@@ -153,7 +153,7 @@ check("читы: разбор файла", [(x.name, x.master) for x in cs] ==
 c.write_bytes(f"{contents}/01007EF00011E000/cheats/toggles.txt",
               cheats.render_toggles({"Moon Jump": False, "Infinite Hearts": True}).encode())
 check("читы: toggles.txt записан", cheats.parse_toggles(
-    (SD_DISK / CONTENTS_REL / "01007EF00011E000/cheats/toggles.txt").read_text())
+    (SD_DISK / CONTENTS_REL / "01007EF00011E000/cheats/toggles.txt").read_text(encoding="utf-8"))
       == {"Moon Jump": False, "Infinite Hearts": True})
 
 # ------------------------------------------------------------ бэкап SD (инкрементальный)
@@ -276,7 +276,7 @@ check("Ultra NX: установка", ijob.status == JobStatus.DONE
       and (SD_DISK / "atmosphere/package3").read_bytes() == b"NEW-PACKAGE3"
       and (SD_DISK / "switch/NewApp/new.nro").exists(), ijob.error)
 check("Ultra NX: настройки пользователя сохранены",
-      "мои настройки" in (SD_DISK / "bootloader/hekate_ipl.ini").read_text())
+      "мои настройки" in (SD_DISK / "bootloader/hekate_ipl.ini").read_text(encoding="utf-8"))
 check("Ultra NX: новая версия определяется", ultranx.installed_version(c, SD) == "3.1|R3")
 backups = ultranx.list_backups(ubase)
 check("Ultra NX: копия в списке со статусом", len(backups) == 1
